@@ -1,0 +1,25 @@
+import { forwardRef } from 'react'
+
+const FormTextarea = forwardRef(({ label, error, className = '', ...props }, ref) => {
+  return (
+    <div className={className}>
+      {label && (
+        <label className="block text-sm font-medium text-text-primary mb-1">
+          {label}
+        </label>
+      )}
+      <textarea
+        ref={ref}
+        className={`w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${
+          error ? 'border-error' : ''
+        }`}
+        {...props}
+      />
+      {error && <p className="text-error text-sm mt-1">{error}</p>}
+    </div>
+  )
+})
+
+FormTextarea.displayName = 'FormTextarea'
+
+export default FormTextarea

@@ -1,0 +1,256 @@
+package com.mymart.auth.service;
+import com.mymart.auth.dto.*;
+import com.mymart.auth.entity.PasswordResetToken;
+import com.mymart.auth.entity.RefreshToken;
+import com.mymart.auth.repository.PasswordResetTokenRepository;
+import com.mymart.auth.repository.RefreshTokenRepository;
+import com.mymart.auth.security.JwtService;
+import com.mymart.common.exception.*;
+import com.mymart.common.utils.SecurityUtils;
+import com.mymart.common.utils.SlugUtil;
+import com.mymart.notification.service.NotificationService;
+import com.mymart.user.entity.Role;
+import com.mymart.user.entity.User;
+import com.mymart.user.entity.UserStatus;
+import com.mymart.user.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
+    private final NotificationService notificationService;
+
+    @Value("${app.email.frontend-url:http://localhost:5173}")
+    private String frontendUrl;
+
+    @Transactional
+    public AuthResponse register(RegisterRequest request) {
+        if (!request.getPassword().equals(request.getConfirmPassword())) {
+            throw new BadRequestException("Passwords do not match");
+        }
+        String email = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(email)) {
+            throw new DuplicateResourceException("Email is already registered");
+        }
+        if (userRepository.existsByMobile(request.getMobile())) {
+            throw new DuplicateResourceException("Mobile number is already registered");
+        }
+
+        User user = User.builder()
+                .firstName(request.getFirstName().trim())
+                .lastName(request.getLastName().trim())
+                .email(email)
+                .mobile(request.getMobile())
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .role(Role.CUSTOMER)
+                .status(UserStatus.ACTIVE)
+                .build();
+        user = userRepository.save(user);
+
+        notificationService.createNotification(user.getId(), "SYSTEM", "Welcome to MyMart",
+                "Your account has been created successfully.", "ORD-" + user.getId());
+
+        return buildAuthResponse(user);
+    }
+
+    @Transactional
+    public AuthResponse login(LoginRequest request) {
+        User user = userRepository.findByEmail(request.getEmail().trim().toLowerCase())
+                .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new UnauthorizedException("Account is not active");
+        }
+        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
+            throw new BadCredentialsException("Invalid email or password");
+        }
+
+        return buildAuthResponse(user);
+    }
+
+    @Transactional
+    public void logout(String refreshToken) {
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            refreshTokenRepository.findByTokenHash(hashToken(refreshToken))
+                    .ifPresent(token -> {
+                        token.setRevoked(true);
+                        refreshTokenRepository.save(token);
+                    });
+        }
+        User current = SecurityUtils.getCurrentUser();
+        refreshTokenRepository.revokeAllByUserId(current.getId());
+    }
+
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+        userRepository.findByEmail(request.getEmail().trim().toLowerCase()).ifPresent(user -> {
+            passwordResetTokenRepository.deleteByUser_Id(user.getId());
+            String token = SlugUtil.randomToken();
+            PasswordResetToken resetToken = PasswordResetToken.builder()
+                    .user(user)
+                    .token(token)
+                    .expiresAt(LocalDateTime.now().plusHours(1))
+                    .used(false)
+                    .build();
+            passwordResetTokenRepository.save(resetToken);
+
+            String resetLink = frontendUrl + "/auth/reset-password?token=" + token;
+            notificationService.sendEmailAsync(user.getEmail(),
+                    "MyMart - Password Reset",
+                    "Hello " + user.getFirstName() + ",\n\n"
+                            + "Click the link below to reset your password (valid for 1 hour):\n"
+                            + resetLink + "\n\nIf you did not request this, ignore this email.");
+            log.info("Password reset token generated for user {}", user.getId());
+        });
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        PasswordResetToken resetToken = passwordResetTokenRepository.findByToken(request.getToken())
+                .orElseThrow(() -> new BadRequestException("Invalid or expired reset token"));
+
+        if (resetToken.isUsed() || resetToken.isExpired()) {
+            throw new BadRequestException("Invalid or expired reset token");
+        }
+
+        User user = resetToken.getUser();
+        user.setPasswordHash(passwordEncoder.encode(request.getPassword()));
+        userRepository.save(user);
+
+        resetToken.setUsed(true);
+        passwordResetTokenRepository.save(resetToken);
+        refreshTokenRepository.revokeAllByUserId(user.getId());
+    }
+
+    @Transactional
+    public AuthResponse refreshToken(RefreshTokenRequest request) {
+        RefreshToken stored = refreshTokenRepository.findByTokenHash(hashToken(request.getRefreshToken()))
+                .orElseThrow(() -> new UnauthorizedException("Invalid refresh token"));
+
+        if (stored.isRevoked() || stored.isExpired()) {
+            throw new UnauthorizedException("Refresh token is expired or revoked");
+        }
+
+        User user = stored.getUser();
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new UnauthorizedException("Account is not active");
+        }
+
+        String newRefreshToken = jwtService.generateRefreshToken(user);
+        stored.setRevoked(true);
+        stored.setReplacedBy(hashToken(newRefreshToken));
+        refreshTokenRepository.save(stored);
+        saveRefreshToken(user, newRefreshToken);
+
+        AuthResponse response = buildAuthResponse(user);
+        response.setRefreshToken(newRefreshToken);
+        return response;
+    }
+
+    public UserResponse verifyToken() {
+        User user = SecurityUtils.getCurrentUser();
+        return toUserResponse(user);
+    }
+
+    @Transactional
+    public UserResponse getProfile() {
+        return toUserResponse(SecurityUtils.getCurrentUser());
+    }
+
+    @Transactional
+    public UserResponse updateProfile(UpdateProfileRequest request) {
+        User user = SecurityUtils.getCurrentUser();
+        String email = request.getEmail().trim().toLowerCase();
+        if (!email.equals(user.getEmail()) && userRepository.existsByEmail(email)) {
+            throw new DuplicateResourceException("Email is already registered");
+        }
+        if (!request.getMobile().equals(user.getMobile()) && userRepository.existsByMobile(request.getMobile())) {
+            throw new DuplicateResourceException("Mobile number is already registered");
+        }
+        user.setFirstName(request.getFirstName().trim());
+        user.setLastName(request.getLastName().trim());
+        user.setEmail(email);
+        user.setMobile(request.getMobile());
+        return toUserResponse(userRepository.save(user));
+    }
+
+    @Transactional
+    public void changePassword(ChangePasswordRequest request) {
+        User user = SecurityUtils.getCurrentUser();
+        if (!passwordEncoder.matches(request.getCurrentPassword(), user.getPasswordHash())) {
+            throw new BadRequestException("Current password is incorrect");
+        }
+        user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
+        refreshTokenRepository.revokeAllByUserId(user.getId());
+    }
+
+    private AuthResponse buildAuthResponse(User user) {
+        String accessToken = jwtService.generateAccessToken(user);
+        String refreshToken = jwtService.generateRefreshToken(user);
+        saveRefreshToken(user, refreshToken);
+
+        return AuthResponse.builder()
+                .user(toUserResponse(user))
+                .token(accessToken)
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .tokenType("Bearer")
+                .expiresIn(jwtService.getAccessTokenExpirationMs() / 1000)
+                .issuedAt(LocalDateTime.now())
+                .build();
+    }
+
+    private void saveRefreshToken(User user, String rawToken) {
+        RefreshToken entity = RefreshToken.builder()
+                .user(user)
+                .tokenHash(hashToken(rawToken))
+                .expiresAt(LocalDateTime.now().plusSeconds(jwtService.getRefreshTokenExpirationMs() / 1000))
+                .revoked(false)
+                .build();
+        refreshTokenRepository.save(entity);
+    }
+
+    public static String hashToken(String token) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(token.getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    public static UserResponse toUserResponse(User user) {
+        return UserResponse.builder()
+                .id(user.getId())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .fullName(user.getFullName().trim())
+                .email(user.getEmail())
+                .mobile(user.getMobile())
+                .role(user.getRole().name())
+                .status(user.getStatus().name())
+                .createdAt(user.getCreatedAt())
+                .build();
+    }
+}
