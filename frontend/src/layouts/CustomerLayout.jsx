@@ -4,7 +4,7 @@ import Footer from '../components/layout/Footer'
 
 const CustomerLayout = () => {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-background">
       <Header />
       <main className="flex-1">
         <Outlet />

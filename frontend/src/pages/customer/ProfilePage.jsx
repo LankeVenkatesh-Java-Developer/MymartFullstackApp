@@ -58,7 +58,7 @@ const ProfilePage = () => {
         {/* Profile Card */}
         <div className="lg:col-span-1">
           <div className="card p-6 text-center">
-            <div className="w-24 h-24 bg-primary-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <div className="w-24 h-24 bg-primary-600 dark:bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-3xl font-bold text-white">
                 {user?.firstName?.[0]}{user?.lastName?.[0]}
               </span>
@@ -67,7 +67,7 @@ const ProfilePage = () => {
               {user?.firstName} {user?.lastName}
             </h2>
             <p className="text-text-secondary mb-4">{user?.email}</p>
-            <span className="inline-block px-3 py-1 bg-primary-100 text-primary-700 text-sm font-medium rounded-full">
+            <span className="inline-block px-3 py-1 bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 text-sm font-medium rounded-full">
               {user?.role}
             </span>
           </div>
@@ -113,7 +113,7 @@ const ProfilePage = () => {
                     name="firstName"
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 ) : (
                   <p className="text-text-secondary">{user?.firstName}</p>
@@ -130,7 +130,7 @@ const ProfilePage = () => {
                     name="lastName"
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 ) : (
                   <p className="text-text-secondary">{user?.lastName}</p>
@@ -148,7 +148,7 @@ const ProfilePage = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 ) : (
                   <p className="text-text-secondary">{user?.email}</p>
@@ -166,7 +166,7 @@ const ProfilePage = () => {
                     name="mobile"
                     value={formData.mobile}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 ) : (
                   <p className="text-text-secondary">{formatPhoneNumber(user?.mobile)}</p>
@@ -182,11 +182,11 @@ const ProfilePage = () => {
               Account Information
             </h2>
             <div className="space-y-3">
-              <div className="flex justify-between items-center py-2 border-b border-secondary-100">
+              <div className="flex justify-between items-center py-2 border-b border-secondary-100 dark:border-secondary-700">
                 <span className="text-text-secondary">Account Status</span>
-                <span className="font-medium text-accent-600">{user?.status || 'Active'}</span>
+                <span className="font-medium text-accent-600 dark:text-accent-400">{user?.status || 'Active'}</span>
               </div>
-              <div className="flex justify-between items-center py-2 border-b border-secondary-100">
+              <div className="flex justify-between items-center py-2 border-b border-secondary-100 dark:border-secondary-700">
                 <span className="text-text-secondary">Member Since</span>
                 <span className="font-medium text-text-primary">
                   {user?.createdAt ? formatDate(user.createdAt) : '—'}
@@ -201,7 +201,7 @@ const ProfilePage = () => {
               href="/orders"
               className="card p-4 flex items-center space-x-3 hover:shadow-md transition-shadow"
             >
-              <Package className="h-8 w-8 text-primary-700" />
+              <Package className="h-8 w-8 text-primary-600 dark:text-primary-400" />
               <div>
                 <h3 className="font-semibold text-text-primary">My Orders</h3>
                 <p className="text-sm text-text-secondary">View your order history</p>
@@ -211,7 +211,7 @@ const ProfilePage = () => {
               href="/addresses"
               className="card p-4 flex items-center space-x-3 hover:shadow-md transition-shadow"
             >
-              <MapPin className="h-8 w-8 text-accent-600" />
+              <MapPin className="h-8 w-8 text-accent-600 dark:text-accent-400" />
               <div>
                 <h3 className="font-semibold text-text-primary">My Addresses</h3>
                 <p className="text-sm text-text-secondary">Manage delivery addresses</p>

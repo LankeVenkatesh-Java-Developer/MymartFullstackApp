@@ -8,6 +8,7 @@ import com.mymart.common.constants.AppConstants;
 import com.mymart.common.exception.*;
 import com.mymart.common.response.PageResponse;
 import com.mymart.common.utils.SecurityUtils;
+import com.mymart.email.service.EmailService;
 import com.mymart.notification.service.NotificationService;
 import com.mymart.order.dto.*;
 import com.mymart.order.entity.*;
@@ -44,6 +45,7 @@ public class OrderService {
     private final AddressRepository addressRepository;
     private final CartService cartService;
     private final NotificationService notificationService;
+    private final EmailService emailService;
 
     private static final Map<OrderStatus, Set<OrderStatus>> VALID_TRANSITIONS = Map.of(
             OrderStatus.CREATED, EnumSet.of(OrderStatus.PAYMENT_PENDING, OrderStatus.CONFIRMED, OrderStatus.CANCELLED, OrderStatus.PAYMENT_FAILED),
@@ -176,6 +178,9 @@ public class OrderService {
                 "Your order " + order.getOrderNumber() + " has been created successfully.",
                 order.getOrderNumber());
 
+        emailService.sendOrderConfirmation(savedOrder);
+        emailService.sendAdminNewOrderNotification(savedOrder);
+
         log.info("Order {} created for user {}", order.getOrderNumber(), user.getId());
         return toResponse(order);
     }
@@ -224,11 +229,13 @@ public class OrderService {
         if (newStatus == null) {
             throw new BadRequestException("Invalid order status: " + request.getStatus());
         }
+        OrderStatus previousStatus = order.getStatus();
         transition(order, newStatus, isAdmin ? "ADMIN" : SecurityUtils.getCurrentUser().getEmail());
         if (request.getNotes() != null && !request.getNotes().isBlank()) {
             order.setNotes(request.getNotes());
         }
         orderRepository.save(order);
+        sendStatusEmail(order, previousStatus, newStatus);
         return toResponse(order);
     }
 
@@ -257,6 +264,7 @@ public class OrderService {
 
         notificationService.createNotification(order.getUser().getId(), "ORDER", "Order Cancelled",
                 "Your order " + order.getOrderNumber() + " has been cancelled.", order.getOrderNumber());
+        emailService.sendOrderCancelled(order, reason);
         return toResponse(order);
     }
 
@@ -337,6 +345,16 @@ public class OrderService {
         }
         order.setStatus(newStatus);
         recordHistory(order, newStatus, "Status changed to " + newStatus, changedBy);
+    }
+
+    private void sendStatusEmail(Order order, OrderStatus previous, OrderStatus current) {
+        if (current == previous) return;
+        switch (current) {
+            case SHIPPED -> emailService.sendShippingNotification(order);
+            case DELIVERED -> emailService.sendDeliveryConfirmation(order);
+            case CANCELLED -> emailService.sendOrderCancelled(order, null);
+            default -> { /* no email for intermediate statuses */ }
+        }
     }
 
     private void recordHistory(Order order, OrderStatus status, String description, String changedBy) {

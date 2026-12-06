@@ -58,7 +58,7 @@ const NotificationDropdown = () => {
       case 'SPECIAL_OFFER':
         return <Tag className="h-5 w-5 text-purple-500" />
       default:
-        return <Bell className="h-5 w-5 text-gray-500" />
+        return <Bell className="h-5 w-5 text-text-secondary" />
     }
   }
 
@@ -86,7 +86,7 @@ const NotificationDropdown = () => {
     <div className="relative notification-dropdown">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="relative p-2 text-text-secondary hover:text-primary-700 transition-colors"
+        className="relative p-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
       >
         <Bell className="h-6 w-6" />
         {unreadCount > 0 && (
@@ -97,15 +97,15 @@ const NotificationDropdown = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-surface rounded-lg shadow-lg border border-secondary-200 z-50">
+        <div className="absolute right-0 mt-2 w-80 bg-surface dark:bg-secondary-800 rounded-lg shadow-lg border border-secondary-200 dark:border-secondary-700 z-50">
           {/* Header */}
-          <div className="flex items-center justify-between p-4 border-b border-secondary-200">
+          <div className="flex items-center justify-between p-4 border-b border-secondary-200 dark:border-secondary-700">
             <h3 className="font-semibold text-text-primary">Notifications</h3>
             <div className="flex items-center space-x-2">
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllAsRead}
-                  className="text-sm text-primary-700 hover:text-primary-800"
+                  className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
                 >
                   Mark all as read
                 </button>
@@ -123,15 +123,15 @@ const NotificationDropdown = () => {
           <div className="max-h-96 overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="p-8 text-center text-text-secondary">
-                <Bell className="h-12 w-12 mx-auto mb-2 text-secondary-300" />
+                <Bell className="h-12 w-12 mx-auto mb-2 text-secondary-300 dark:text-secondary-600" />
                 <p>No notifications yet</p>
               </div>
             ) : (
               notifications.map((notification) => (
                 <div
                   key={notification.id}
-                  className={`p-4 border-b border-secondary-100 hover:bg-secondary-50 cursor-pointer transition-colors ${
-                    !notification.read ? 'bg-primary-50' : ''
+                  className={`p-4 border-b border-secondary-100 dark:border-secondary-700 hover:bg-secondary-50 dark:hover:bg-secondary-800 cursor-pointer transition-colors ${
+                    !notification.read ? 'bg-primary-50 dark:bg-primary-900/20' : ''
                   }`}
                   onClick={() => handleMarkAsRead(notification.id)}
                 >
@@ -152,7 +152,7 @@ const NotificationDropdown = () => {
                     </div>
                     {!notification.read && (
                       <div className="flex-shrink-0">
-                        <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
+                        <div className="w-2 h-2 bg-primary-600 dark:bg-primary-500 rounded-full"></div>
                       </div>
                     )}
                   </div>
@@ -163,8 +163,8 @@ const NotificationDropdown = () => {
 
           {/* Footer */}
           {notifications.length > 0 && (
-            <div className="p-3 border-t border-secondary-200 text-center">
-              <button className="text-sm text-primary-700 hover:text-primary-800 font-medium">
+            <div className="p-3 border-t border-secondary-200 dark:border-secondary-700 text-center">
+              <button className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium">
                 View all notifications
               </button>
             </div>

@@ -6,6 +6,26 @@ import { store } from './store'
 import AppRoutes from './routes/AppRoutes'
 import { ThemeProvider } from './contexts/ThemeContext.jsx'
 import ErrorBoundary from './components/common/ErrorBoundary'
+import AIAssistant from './components/ai-assistant/AIAssistant'
+import { useTheme } from './hooks/useTheme'
+
+const ThemedToastContainer = () => {
+  const { isDark } = useTheme()
+  return (
+    <ToastContainer
+      position="top-right"
+      autoClose={5000}
+      hideProgressBar={false}
+      newestOnTop={false}
+      closeOnClick
+      rtl={false}
+      pauseOnFocusLoss
+      draggable
+      pauseOnHover
+      theme={isDark ? 'dark' : 'light'}
+    />
+  )
+}
 
 function App() {
   return (
@@ -15,17 +35,8 @@ function App() {
           <BrowserRouter>
             <div className="min-h-screen bg-background">
               <AppRoutes />
-              <ToastContainer
-                position="top-right"
-                autoClose={5000}
-                hideProgressBar={false}
-                newestOnTop={false}
-                closeOnClick
-                rtl={false}
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-              />
+              <AIAssistant />
+              <ThemedToastContainer />
             </div>
           </BrowserRouter>
         </ErrorBoundary>

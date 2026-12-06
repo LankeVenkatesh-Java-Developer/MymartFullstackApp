@@ -1,13 +1,16 @@
 package com.mymart.auth.service;
 import com.mymart.auth.dto.*;
+import com.mymart.auth.entity.EmailVerificationToken;
 import com.mymart.auth.entity.PasswordResetToken;
 import com.mymart.auth.entity.RefreshToken;
+import com.mymart.auth.repository.EmailVerificationTokenRepository;
 import com.mymart.auth.repository.PasswordResetTokenRepository;
 import com.mymart.auth.repository.RefreshTokenRepository;
 import com.mymart.auth.security.JwtService;
 import com.mymart.common.exception.*;
 import com.mymart.common.utils.SecurityUtils;
 import com.mymart.common.utils.SlugUtil;
+import com.mymart.email.service.EmailService;
 import com.mymart.notification.service.NotificationService;
 import com.mymart.user.entity.Role;
 import com.mymart.user.entity.User;
@@ -15,7 +18,6 @@ import com.mymart.user.entity.UserStatus;
 import com.mymart.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,12 +37,14 @@ public class AuthService {
     private final UserRepository userRepository;
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailVerificationTokenRepository emailVerificationTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final NotificationService notificationService;
+    private final EmailService emailService;
 
-    @Value("${app.email.frontend-url:http://localhost:5173}")
-    private String frontendUrl;
+    private static final long RESET_EMAIL_COOLDOWN_SECONDS = 60;
+    private static final long VERIFICATION_TOKEN_TTL_HOURS = 24;
 
     @Transactional
     public AuthResponse register(RegisterRequest request) {
@@ -63,13 +67,59 @@ public class AuthService {
                 .passwordHash(passwordEncoder.encode(request.getPassword()))
                 .role(Role.CUSTOMER)
                 .status(UserStatus.ACTIVE)
+                .emailVerified(false)
                 .build();
         user = userRepository.save(user);
 
         notificationService.createNotification(user.getId(), "SYSTEM", "Welcome to MyMart",
                 "Your account has been created successfully.", "ORD-" + user.getId());
 
+        // Welcome + email verification (sent after commit, async)
+        emailService.sendWelcomeEmail(user);
+        sendVerificationEmail(user);
+
         return buildAuthResponse(user);
+    }
+
+    private void sendVerificationEmail(User user) {
+        emailVerificationTokenRepository.deleteByUser_Id(user.getId());
+        String token = SlugUtil.randomToken();
+        emailVerificationTokenRepository.save(EmailVerificationToken.builder()
+                .user(user)
+                .token(token)
+                .expiresAt(LocalDateTime.now().plusHours(VERIFICATION_TOKEN_TTL_HOURS))
+                .used(false)
+                .build());
+        emailService.sendEmailVerification(user, token);
+    }
+
+    @Transactional
+    public void verifyEmail(String token) {
+        EmailVerificationToken verificationToken = emailVerificationTokenRepository.findByToken(token)
+                .orElseThrow(() -> new BadRequestException("Invalid or expired verification link"));
+        if (verificationToken.isUsed() || verificationToken.isExpired()) {
+            throw new BadRequestException("Invalid or expired verification link");
+        }
+        User user = verificationToken.getUser();
+        user.setEmailVerified(true);
+        userRepository.save(user);
+        verificationToken.setUsed(true);
+        emailVerificationTokenRepository.save(verificationToken);
+    }
+
+    @Transactional
+    public void resendVerificationEmail() {
+        User user = SecurityUtils.getCurrentUser();
+        if (user.isEmailVerified()) {
+            throw new BadRequestException("Email is already verified");
+        }
+        emailVerificationTokenRepository.findTopByUser_IdOrderByCreatedAtDesc(user.getId())
+                .ifPresent(t -> {
+                    if (t.getCreatedAt().plusSeconds(RESET_EMAIL_COOLDOWN_SECONDS).isAfter(LocalDateTime.now())) {
+                        throw new BadRequestException("Please wait before requesting another verification email");
+                    }
+                });
+        sendVerificationEmail(user);
     }
 
     @Transactional
@@ -103,6 +153,14 @@ public class AuthService {
     @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
         userRepository.findByEmail(request.getEmail().trim().toLowerCase()).ifPresent(user -> {
+            // Rate limit: one reset email per user per cooldown window
+            passwordResetTokenRepository.findTopByUser_IdOrderByCreatedAtDesc(user.getId())
+                    .ifPresent(t -> {
+                        if (t.getCreatedAt().plusSeconds(RESET_EMAIL_COOLDOWN_SECONDS).isAfter(LocalDateTime.now())) {
+                            throw new BadRequestException("Please wait before requesting another reset link");
+                        }
+                    });
+
             passwordResetTokenRepository.deleteByUser_Id(user.getId());
             String token = SlugUtil.randomToken();
             PasswordResetToken resetToken = PasswordResetToken.builder()
@@ -113,12 +171,7 @@ public class AuthService {
                     .build();
             passwordResetTokenRepository.save(resetToken);
 
-            String resetLink = frontendUrl + "/auth/reset-password?token=" + token;
-            notificationService.sendEmailAsync(user.getEmail(),
-                    "MyMart - Password Reset",
-                    "Hello " + user.getFirstName() + ",\n\n"
-                            + "Click the link below to reset your password (valid for 1 hour):\n"
-                            + resetLink + "\n\nIf you did not request this, ignore this email.");
+            emailService.sendPasswordResetEmail(user, token);
             log.info("Password reset token generated for user {}", user.getId());
         });
     }
@@ -250,6 +303,7 @@ public class AuthService {
                 .mobile(user.getMobile())
                 .role(user.getRole().name())
                 .status(user.getStatus().name())
+                .emailVerified(user.isEmailVerified())
                 .createdAt(user.getCreatedAt())
                 .build();
     }

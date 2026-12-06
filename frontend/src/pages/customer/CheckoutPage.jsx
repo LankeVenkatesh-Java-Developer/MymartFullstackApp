@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import { MapPin, Package, CreditCard, Check, ArrowLeft, ArrowRight, Truck, Loader2 } from 'lucide-react'
+import { clearCartItems } from '../../store/slices/cartSlice'
 import { cartService } from '../../services/api/cartService'
 import { addressService } from '../../services/api/addressService'
 import { orderService } from '../../services/api/orderService'
@@ -13,6 +14,7 @@ import { toast } from 'react-toastify'
 
 const CheckoutPage = () => {
   const navigate = useNavigate()
+  const dispatch = useDispatch()
   const { user } = useSelector(state => state.auth)
 
   const [currentStep, setCurrentStep] = useState(1)
@@ -111,7 +113,7 @@ const CheckoutPage = () => {
         }
       }
 
-      try { await cartService.clearCart() } catch { /* cart may already be cleared server-side */ }
+      try { await dispatch(clearCartItems()).unwrap() } catch { /* cart may already be cleared server-side */ }
       toast.success(`Order ${order.orderNumber || order.displayId} placed successfully`)
       navigate(`/orders/${order.id}`)
     } catch (err) {
@@ -139,7 +141,7 @@ const CheckoutPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-10 w-10 animate-spin text-primary-600" />
+        <Loader2 className="h-10 w-10 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -170,16 +172,15 @@ const CheckoutPage = () => {
                 <div className="flex flex-col items-center">
                   <div className={`
                     w-12 h-12 rounded-full flex items-center justify-center
-                    ${isActive ? 'bg-primary-700 text-white' : isCompleted ? 'bg-accent-600 text-white' : 'bg-secondary-200 text-text-secondary'}
-                  `}>
+                    ${isActive ? 'bg-primary-600 text-white dark:bg-primary-500' : isCompleted ? 'bg-accent-600 text-white dark:bg-accent-500' : 'bg-secondary-200 dark:bg-secondary-700 text-text-secondary'}`}>
                     {isCompleted ? <Check className="h-6 w-6" /> : <Icon className="h-6 w-6" />}
                   </div>
-                  <span className={`mt-2 text-sm font-medium ${isActive ? 'text-primary-700' : 'text-text-secondary'}`}>
+                  <span className={`mt-2 text-sm font-medium ${isActive ? 'text-primary-600 dark:text-primary-400' : 'text-text-secondary'}`}>
                     {step.name}
                   </span>
                 </div>
                 {index < steps.length - 1 && (
-                  <div className={`flex-1 h-1 mx-4 ${isCompleted ? 'bg-accent-600' : 'bg-secondary-200'}`} />
+                  <div className={`flex-1 h-1 mx-4 ${isCompleted ? 'bg-accent-600 dark:bg-accent-500' : 'bg-secondary-200 dark:bg-secondary-700'}`} />
                 )}
               </div>
             )
@@ -207,8 +208,8 @@ const CheckoutPage = () => {
                         key={address.id}
                         className={`block p-4 border-2 rounded-lg cursor-pointer transition-colors ${
                           selectedAddress?.id === address.id
-                            ? 'border-primary-700 bg-primary-50'
-                            : 'border-secondary-200 hover:border-secondary-300'
+                            ? 'border-primary-600 bg-primary-50 dark:border-primary-500 dark:bg-primary-900/20'
+                            : 'border-secondary-200 dark:border-secondary-700 hover:border-secondary-300 dark:hover:border-secondary-600'
                         }`}
                       >
                         <div className="flex items-start">
@@ -222,7 +223,7 @@ const CheckoutPage = () => {
                           <div className="flex-1">
                             <div className="flex items-center justify-between mb-2">
                               <h3 className="font-semibold text-text-primary">{address.fullName}</h3>
-                              <span className="text-xs bg-secondary-100 text-text-secondary px-2 py-1 rounded">
+                              <span className="text-xs bg-secondary-100 dark:bg-secondary-800 text-text-secondary px-2 py-1 rounded">
                                 {address.addressType}
                               </span>
                             </div>
@@ -235,7 +236,7 @@ const CheckoutPage = () => {
                               {address.city}, {address.state} - {address.postalCode}
                             </p>
                             {address.isDefault && (
-                              <span className="text-xs text-accent-600 font-medium mt-2 block">
+                              <span className="text-xs text-accent-600 dark:text-accent-400 font-medium mt-2 block">
                                 Default Address
                               </span>
                             )}
@@ -260,7 +261,7 @@ const CheckoutPage = () => {
                 <h2 className="text-xl font-bold text-text-primary mb-4">Review Your Items</h2>
                 <div className="space-y-4">
                   {items.map((item) => (
-                    <div key={item.id} className="flex items-center space-x-4 p-4 bg-secondary-50 rounded-lg">
+                    <div key={item.id} className="flex items-center space-x-4 p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                       <img
                         src={item.product?.images?.[0] || 'https://via.placeholder.com/64'}
                         alt={item.product?.name || 'Product'}
@@ -296,7 +297,7 @@ const CheckoutPage = () => {
                 <h2 className="text-xl font-bold text-text-primary mb-4">Order Summary</h2>
 
                 {/* Delivery Address */}
-                <div className="mb-6 p-4 bg-secondary-50 rounded-lg">
+                <div className="mb-6 p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                   <h3 className="font-semibold text-text-primary mb-2">Delivery Address</h3>
                   <p className="text-sm text-text-secondary">{selectedAddress?.fullName}</p>
                   <p className="text-sm text-text-secondary">{selectedAddress?.mobile}</p>
@@ -306,7 +307,7 @@ const CheckoutPage = () => {
                 </div>
 
                 {/* Payment Method */}
-                <div className="mb-6 p-4 bg-secondary-50 rounded-lg">
+                <div className="mb-6 p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                   <h3 className="font-semibold text-text-primary mb-2">Payment Method</h3>
                   <p className="text-sm text-text-secondary">
                     {paymentMethod === 'CASH_ON_DELIVERY' ? 'Cash on Delivery' : paymentMethod?.replace('_', ' ')}
@@ -379,7 +380,7 @@ const CheckoutPage = () => {
               {discount > 0 && (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Discount</span>
-                  <span className="font-medium text-accent-600">-{formatCurrency(discount)}</span>
+                  <span className="font-medium text-accent-600 dark:text-accent-400">-{formatCurrency(discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
@@ -392,10 +393,10 @@ const CheckoutPage = () => {
                 <span className="text-text-secondary">Tax (18% GST)</span>
                 <span className="font-medium text-text-primary">{formatCurrency(tax)}</span>
               </div>
-              <hr className="border-secondary-200" />
+              <hr className="border-secondary-200 dark:border-secondary-700" />
               <div className="flex justify-between text-lg font-bold">
                 <span className="text-text-primary">Total</span>
-                <span className="text-primary-700">{formatCurrency(total)}</span>
+                <span className="text-primary-600 dark:text-primary-400">{formatCurrency(total)}</span>
               </div>
             </div>
 

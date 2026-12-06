@@ -114,8 +114,7 @@ public class CategoryService {
     @Transactional
     public void deleteCategory(Long id) {
         Category category = findById(id);
-        long productCount = productRepository.search("ACTIVE", id, null, null, null, null, null, null,
-                PageRequest.of(0, 1)).getTotalElements();
+        long productCount = productRepository.countByCategory_Id(id);
         if (productCount > 0) {
             throw new BadRequestException("Cannot delete category: it has " + productCount + " product(s). Reassign them first.");
         }

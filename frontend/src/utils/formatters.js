@@ -67,18 +67,18 @@ export const formatOrderStatus = (status) => {
 
 export const getOrderStatusColor = (status) => {
   const colors = {
-    CREATED: 'bg-blue-100 text-blue-800',
-    PAYMENT_PENDING: 'bg-yellow-100 text-yellow-800',
-    CONFIRMED: 'bg-green-100 text-green-800',
-    PROCESSING: 'bg-purple-100 text-purple-800',
-    SHIPPED: 'bg-indigo-100 text-indigo-800',
-    OUT_FOR_DELIVERY: 'bg-cyan-100 text-cyan-800',
-    DELIVERED: 'bg-emerald-100 text-emerald-800',
-    CANCELLED: 'bg-red-100 text-red-800',
-    PAYMENT_FAILED: 'bg-red-100 text-red-800',
-    REFUNDED: 'bg-gray-100 text-gray-800',
+    CREATED: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200',
+    PAYMENT_PENDING: 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200',
+    CONFIRMED: 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200',
+    PROCESSING: 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200',
+    SHIPPED: 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200',
+    OUT_FOR_DELIVERY: 'bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200',
+    DELIVERED: 'bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200',
+    CANCELLED: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200',
+    PAYMENT_FAILED: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200',
+    REFUNDED: 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200',
   }
-  return colors[status] || 'bg-gray-100 text-gray-800'
+  return colors[status] || 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200'
 }
 
 export const formatFileSize = (bytes) => {

@@ -66,8 +66,8 @@ const ReportsPage = () => {
                   key={type.id}
                   className={`block p-4 border-2 rounded-lg cursor-pointer transition-colors ${
                     reportType === type.id
-                      ? 'border-primary-700 bg-primary-50'
-                      : 'border-secondary-200 hover:border-secondary-300'
+                      ? 'border-primary-600 bg-primary-50 dark:border-primary-500 dark:bg-primary-900/20'
+                      : 'border-secondary-200 dark:border-secondary-700 hover:border-secondary-300 dark:hover:border-secondary-600'
                   }`}
                 >
                   <div className="flex items-start">
@@ -106,14 +106,14 @@ const ReportsPage = () => {
                     type="date"
                     value={dateRange.start}
                     onChange={(e) => setDateRange(prev => ({ ...prev, start: e.target.value }))}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                     placeholder="Start Date"
                   />
                   <input
                     type="date"
                     value={dateRange.end}
                     onChange={(e) => setDateRange(prev => ({ ...prev, end: e.target.value }))}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                     placeholder="End Date"
                   />
                 </div>
@@ -147,7 +147,7 @@ const ReportsPage = () => {
                 )}
               </button>
 
-              <div className="p-4 bg-secondary-50 rounded-lg">
+              <div className="p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                 <h3 className="font-semibold text-text-primary mb-2 flex items-center">
                   <FileText className="h-4 w-4 mr-2" />
                   Report Info

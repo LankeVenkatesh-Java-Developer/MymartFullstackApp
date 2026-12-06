@@ -26,7 +26,7 @@ const Avatar = ({ src, alt, name, size = 'md', className = '' }) => {
   }
 
   return (
-    <div className={`bg-primary-600 rounded-full flex items-center justify-center text-white font-semibold ${sizes[size]} ${className}`}>
+    <div className={`bg-primary-600 dark:bg-primary-500 rounded-full flex items-center justify-center text-white font-semibold ${sizes[size]} ${className}`}>
       {getInitials(name)}
     </div>
   )

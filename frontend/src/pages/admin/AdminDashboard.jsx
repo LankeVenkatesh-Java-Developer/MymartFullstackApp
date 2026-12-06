@@ -68,7 +68,7 @@ const AdminDashboard = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -107,7 +107,7 @@ const AdminDashboard = () => {
               <p className="text-sm text-text-secondary">Total Revenue</p>
               <p className="text-2xl font-bold text-text-primary">{formatCurrency(stats.totalRevenue || 0)}</p>
             </div>
-            <DollarSign className="h-8 w-8 text-accent-600" />
+            <DollarSign className="h-8 w-8 text-accent-600 dark:text-accent-400" />
           </div>
         </div>
 
@@ -117,7 +117,7 @@ const AdminDashboard = () => {
               <p className="text-sm text-text-secondary">Total Orders</p>
               <p className="text-2xl font-bold text-text-primary">{stats.totalOrders || 0}</p>
             </div>
-            <ShoppingCart className="h-8 w-8 text-primary-700" />
+            <ShoppingCart className="h-8 w-8 text-primary-600 dark:text-primary-400" />
           </div>
         </div>
 
@@ -127,7 +127,7 @@ const AdminDashboard = () => {
               <p className="text-sm text-text-secondary">Total Customers</p>
               <p className="text-2xl font-bold text-text-primary">{stats.totalCustomers || 0}</p>
             </div>
-            <Users className="h-8 w-8 text-primary-700" />
+            <Users className="h-8 w-8 text-primary-600 dark:text-primary-400" />
           </div>
         </div>
 
@@ -137,7 +137,7 @@ const AdminDashboard = () => {
               <p className="text-sm text-text-secondary">Total Products</p>
               <p className="text-2xl font-bold text-text-primary">{stats.totalProducts || 0}</p>
             </div>
-            <Package className="h-8 w-8 text-primary-700" />
+            <Package className="h-8 w-8 text-primary-600 dark:text-primary-400" />
           </div>
         </div>
 
@@ -147,7 +147,7 @@ const AdminDashboard = () => {
               <p className="text-sm text-text-secondary">Pending Orders</p>
               <p className="text-2xl font-bold text-text-primary">{stats.pendingOrders || 0}</p>
             </div>
-            <TrendingUp className="h-8 w-8 text-yellow-600" />
+            <TrendingUp className="h-8 w-8 text-yellow-600 dark:text-yellow-400" />
           </div>
         </div>
 
@@ -169,9 +169,9 @@ const AdminDashboard = () => {
           <h2 className="text-xl font-bold text-text-primary mb-4">Monthly Revenue</h2>
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={revenueData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="period" />
-              <YAxis />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis dataKey="period" stroke="#64748B" />
+              <YAxis stroke="#64748B" />
               <Tooltip formatter={(value) => formatCurrency(value)} />
               <Legend />
               <Line type="monotone" dataKey="revenue" stroke="#4338CA" strokeWidth={2} />
@@ -184,9 +184,9 @@ const AdminDashboard = () => {
           <h2 className="text-xl font-bold text-text-primary mb-4">Orders Overview</h2>
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={ordersData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="period" />
-              <YAxis />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis dataKey="period" stroke="#64748B" />
+              <YAxis stroke="#64748B" />
               <Tooltip />
               <Legend />
               <Bar dataKey="orders" fill="#059669" />
@@ -230,7 +230,7 @@ const AdminDashboard = () => {
               topProducts.map((product, index) => (
                 <div key={product.id} className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
-                    <span className="w-8 h-8 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center font-bold text-sm">
+                    <span className="w-8 h-8 bg-primary-100 text-primary-700 rounded-full flex items-center justify-center font-bold text-sm dark:bg-primary-900 dark:text-primary-300">
                       {index + 1}
                     </span>
                     <div>
@@ -259,7 +259,7 @@ const AdminDashboard = () => {
               <p className="text-text-secondary text-center py-8">No orders found</p>
             ) : (
               recentOrders.map((order) => (
-                <div key={order.id} className="flex items-center justify-between py-2 border-b border-secondary-100 last:border-0">
+                <div key={order.id} className="flex items-center justify-between py-2 border-b border-secondary-100 dark:border-secondary-700 last:border-0">
                   <div>
                     <p className="font-medium text-text-primary">{order.orderNumber}</p>
                     <p className="text-sm text-text-secondary">{order.items?.length || 0} items</p>
@@ -282,8 +282,8 @@ const AdminDashboard = () => {
               <p className="text-text-secondary text-center py-8">No customers found</p>
             ) : (
               recentCustomers.map((customer) => (
-                <div key={customer.id} className="flex items-center space-x-3 py-2 border-b border-secondary-100 last:border-0">
-                  <div className="w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center">
+                <div key={customer.id} className="flex items-center space-x-3 py-2 border-b border-secondary-100 dark:border-secondary-700 last:border-0">
+                  <div className="w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center dark:bg-primary-500">
                     <span className="text-white font-semibold">
                       {customer.firstName?.[0]}{customer.lastName?.[0]}
                     </span>
@@ -306,12 +306,12 @@ const AdminDashboard = () => {
               <p className="text-text-secondary text-center py-8">No low stock products</p>
             ) : (
               lowStockProducts.map((product) => (
-                <div key={product.id} className="flex items-center justify-between py-2 border-b border-secondary-100 last:border-0">
+                <div key={product.id} className="flex items-center justify-between py-2 border-b border-secondary-100 dark:border-secondary-700 last:border-0">
                   <div>
                     <p className="font-medium text-text-primary">{product.name}</p>
                     <p className="text-sm text-text-secondary">{product.brand}</p>
                   </div>
-                  <span className="px-2 py-1 bg-error/10 text-error text-sm font-medium rounded">
+                  <span className="px-2 py-1 bg-error/10 text-error text-sm font-medium rounded dark:bg-error/20">
                     {product.stockQuantity} left
                   </span>
                 </div>

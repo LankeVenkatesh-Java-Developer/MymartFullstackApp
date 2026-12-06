@@ -76,6 +76,9 @@ app:
   admin:
     init-email: ${ADMIN_INIT_EMAIL:admin@mymart.com}
     init-password: ${ADMIN_INIT_PASSWORD:}
+  data-seed:
+    products:
+      enabled: ${DATA_SEED_PRODUCTS_ENABLED:true}
 
 aws:
   region: ${AWS_REGION:ap-south-1}

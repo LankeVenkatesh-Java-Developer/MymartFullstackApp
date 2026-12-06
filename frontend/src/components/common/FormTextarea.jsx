@@ -10,7 +10,7 @@ const FormTextarea = forwardRef(({ label, error, className = '', ...props }, ref
       )}
       <textarea
         ref={ref}
-        className={`w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent ${
+        className={`w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary ${
           error ? 'border-error' : ''
         }`}
         {...props}

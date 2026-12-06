@@ -1,19 +1,21 @@
 @import "tailwindcss";
 
-@theme {
-  /* Primary Colors */
-  --color-primary-50: #EEF2FF;
-  --color-primary-100: #E0E7FF;
-  --color-primary-200: #C7D2FE;
-  --color-primary-300: #A5B4FC;
-  --color-primary-400: #818CF8;
-  --color-primary-500: #6366F1;
-  --color-primary-600: #4F46E5;
-  --color-primary-700: #4338CA;
-  --color-primary-800: #3730A3;
-  --color-primary-900: #312E81;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  /* Secondary Colors */
+@theme {
+  /* Primary Colors - Blue */
+  --color-primary-50: #EFF6FF;
+  --color-primary-100: #DBEAFE;
+  --color-primary-200: #BFDBFE;
+  --color-primary-300: #93C5FD;
+  --color-primary-400: #60A5FA;
+  --color-primary-500: #3B82F6;
+  --color-primary-600: #2563EB;
+  --color-primary-700: #1D4ED8;
+  --color-primary-800: #1E40AF;
+  --color-primary-900: #1E3A8A;
+
+  /* Secondary Colors - Slate */
   --color-secondary-50: #F8FAFC;
   --color-secondary-100: #F1F5F9;
   --color-secondary-200: #E2E8F0;
@@ -25,7 +27,7 @@
   --color-secondary-800: #1E293B;
   --color-secondary-900: #0F172A;
 
-  /* Accent Colors */
+  /* Accent Colors - Emerald */
   --color-accent-50: #ECFDF5;
   --color-accent-100: #D1FAE5;
   --color-accent-200: #A7F3D0;
@@ -37,15 +39,21 @@
   --color-accent-800: #065F46;
   --color-accent-900: #064E3B;
 
-  /* Background & Surface */
+  /* Background & Surface - Light Mode */
   --color-background: #F8FAFC;
   --color-surface: #FFFFFF;
+  --color-surface-secondary: #F1F5F9;
 
-  /* Text Colors */
-  --color-text-primary: #0F172A;
+  /* Text Colors - Light Mode */
+  --color-text-primary: #111827;
   --color-text-secondary: #64748B;
 
-  /* Error Color */
+  /* Border Colors */
+  --color-border: #E2E8F0;
+
+  /* Status Colors */
+  --color-success: #16A34A;
+  --color-warning: #D97706;
   --color-error: #DC2626;
 
   /* Font Family */
@@ -54,20 +62,58 @@
 
 /* Dark Mode Variables */
 .dark {
-  --color-background: #0F172A;
-  --color-surface: #1E293B;
-  --color-text-primary: #F1F5F9;
-  --color-text-secondary: #94A3B8;
-  --color-secondary-50: #1E293B;
-  --color-secondary-100: #334155;
-  --color-secondary-200: #475569;
-  --color-secondary-300: #64748B;
-  --color-secondary-400: #94A3B8;
-  --color-secondary-500: #CBD5E1;
-  --color-secondary-600: #E2E8F0;
-  --color-secondary-700: #F1F5F9;
-  --color-secondary-800: #F8FAFC;
-  --color-secondary-900: #FFFFFF;
+  /* Background & Surface - Dark Mode */
+  --color-background: #0B1120;
+  --color-surface: #151E2E;
+  --color-surface-secondary: #1E293B;
+
+  /* Text Colors - Dark Mode */
+  --color-text-primary: #F8FAFC;
+  --color-text-secondary: #CBD5E1;
+
+  /* Border Colors - Dark Mode */
+  --color-border: #334155;
+
+  /* Primary Colors - Dark Mode (blue accent) */
+  --color-primary-50: #DBEAFE;
+  --color-primary-100: #BFDBFE;
+  --color-primary-200: #93C5FD;
+  --color-primary-300: #60A5FA;
+  --color-primary-400: #60A5FA;
+  --color-primary-500: #3B82F6;
+  --color-primary-600: #2563EB;
+  --color-primary-700: #1D4ED8;
+  --color-primary-800: #1E40AF;
+  --color-primary-900: #172554;
+
+  /* Secondary Colors - Dark Mode (dark slate ramp, higher = darker) */
+  --color-secondary-50: #F1F5F9;
+  --color-secondary-100: #E2E8F0;
+  --color-secondary-200: #CBD5E1;
+  --color-secondary-300: #94A3B8;
+  --color-secondary-400: #64748B;
+  --color-secondary-500: #475569;
+  --color-secondary-600: #475569;
+  --color-secondary-700: #334155;
+  --color-secondary-800: #1E293B;
+  --color-secondary-900: #0F172A;
+
+  /* Accent Colors - Dark Mode (emerald) */
+  --color-accent-50: #ECFDF5;
+  --color-accent-100: #D1FAE5;
+  --color-accent-200: #A7F3D0;
+  --color-accent-300: #6EE7B7;
+  --color-accent-400: #34D399;
+  --color-accent-500: #059669;
+  --color-accent-600: #047857;
+  --color-accent-700: #065F46;
+  --color-accent-800: #064E3B;
+  --color-accent-900: #022C22;
+
+  /* Status Colors - Dark Mode */
+  --color-success: #22C55E;
+  --color-warning: #FBBF24;
+  --color-error: #F87171;
 }
 
 @layer base {
@@ -78,15 +124,15 @@
 
 @layer components {
   .btn-primary {
-    @apply bg-primary-700 hover:bg-primary-800 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+    @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 dark:bg-primary-500 dark:hover:bg-primary-600;
   }
 
   .btn-secondary {
-    @apply bg-secondary-600 hover:bg-secondary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+    @apply bg-secondary-600 hover:bg-secondary-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 dark:bg-secondary-700 dark:hover:bg-secondary-800;
   }
 
   .btn-accent {
-    @apply bg-accent-600 hover:bg-accent-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200;
+    @apply bg-accent-600 hover:bg-accent-700 text-white font-medium py-2 px-4 rounded-lg transition-colors duration-200 dark:bg-accent-500 dark:hover:bg-accent-600;
   }
 
   .btn-outline {
@@ -107,5 +153,12 @@
 
   .error-text {
     @apply text-error text-sm mt-1;
+  }
+
+  /* Smooth transitions for theme switching */
+  * {
+    transition-property: background-color, border-color, color, fill, stroke;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    transition-duration: 150ms;
   }
 }

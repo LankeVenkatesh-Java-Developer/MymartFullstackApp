@@ -4,7 +4,7 @@ import AdminHeader from '../components/layout/AdminHeader'
 
 const AdminLayout = () => {
   return (
-    <div className="min-h-screen bg-secondary-50">
+    <div className="min-h-screen bg-background">
       <AdminSidebar />
       <div className="lg:ml-64">
         <AdminHeader />

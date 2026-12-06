@@ -1,71 +1,57 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { cartService } from '../../services/api/cartService'
-import { mapCart, unwrap } from '../../utils/apiMappers'
+import { useSelector, useDispatch } from 'react-redux'
+import {
+  fetchCart,
+  updateCartItem,
+  removeCartItem,
+  clearCartItems,
+  applyCoupon,
+  removeCoupon,
+} from '../../store/slices/cartSlice'
 import { formatCurrency } from '../../utils/formatters'
 import { Trash2, Plus, Minus, ShoppingBag, Loader2, Tag } from 'lucide-react'
 import { toast } from 'react-toastify'
 
 const CartPage = () => {
-  const [cart, setCart] = useState({ items: [], subtotal: 0, discount: 0, shipping: 0, tax: 0, total: 0, couponCode: null })
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const dispatch = useDispatch()
+  const { cart, loading, error } = useSelector(state => state.cart)
+  const [initialLoading, setInitialLoading] = useState(true)
   const [couponInput, setCouponInput] = useState('')
   const [applyingCoupon, setApplyingCoupon] = useState(false)
 
-  const loadCart = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await cartService.getCart()
-      setCart(mapCart(unwrap(res)))
-    } catch (err) {
-      setError(err.apiMessage || err.message || 'Failed to load cart')
-    } finally {
-      setLoading(false)
-    }
-  }, [])
-
   useEffect(() => {
-    loadCart()
-  }, [loadCart])
-
-  const refresh = async () => {
-    const res = await cartService.getCart()
-    setCart(mapCart(unwrap(res)))
-  }
+    dispatch(fetchCart()).finally(() => setInitialLoading(false))
+  }, [dispatch])
 
   const handleQuantityChange = async (item, newQuantity) => {
-    if (newQuantity < 1) return
+    if (newQuantity < 1 || loading) return
     if (newQuantity > (item.product?.stockQuantity || 1)) {
       toast.error('Quantity exceeds available stock')
       return
     }
     try {
-      await cartService.updateCartItem(item.id, newQuantity)
-      await refresh()
+      await dispatch(updateCartItem({ itemId: item.id, quantity: newQuantity })).unwrap()
     } catch (err) {
-      toast.error(err.apiMessage || 'Failed to update quantity')
+      toast.error(typeof err === 'string' ? err : 'Failed to update quantity')
     }
   }
 
   const handleRemoveItem = async (itemId) => {
     try {
-      await cartService.removeFromCart(itemId)
-      await refresh()
+      await dispatch(removeCartItem(itemId)).unwrap()
       toast.success('Item removed from cart')
     } catch (err) {
-      toast.error(err.apiMessage || 'Failed to remove item')
+      toast.error(typeof err === 'string' ? err : 'Failed to remove item')
     }
   }
 
   const handleClearCart = async () => {
     if (!window.confirm('Are you sure you want to clear your cart?')) return
     try {
-      await cartService.clearCart()
-      await refresh()
+      await dispatch(clearCartItems()).unwrap()
     } catch (err) {
-      toast.error(err.apiMessage || 'Failed to clear cart')
+      toast.error(typeof err === 'string' ? err : 'Failed to clear cart')
     }
   }
 
@@ -74,12 +60,11 @@ const CartPage = () => {
     if (!couponInput.trim()) return
     setApplyingCoupon(true)
     try {
-      await cartService.applyCoupon(couponInput.trim())
+      await dispatch(applyCoupon(couponInput.trim())).unwrap()
       toast.success('Coupon applied')
       setCouponInput('')
-      await refresh()
     } catch (err) {
-      toast.error(err.apiMessage || 'Invalid coupon')
+      toast.error(typeof err === 'string' ? err : 'Invalid coupon')
     } finally {
       setApplyingCoupon(false)
     }
@@ -87,26 +72,25 @@ const CartPage = () => {
 
   const handleRemoveCoupon = async () => {
     try {
-      await cartService.removeCoupon()
-      await refresh()
+      await dispatch(removeCoupon()).unwrap()
     } catch (err) {
-      toast.error(err.apiMessage || 'Failed to remove coupon')
+      toast.error(typeof err === 'string' ? err : 'Failed to remove coupon')
     }
   }
 
-  if (loading) {
+  if (initialLoading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-10 w-10 animate-spin text-primary-600" />
+        <Loader2 className="h-10 w-10 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
 
-  if (error) {
+  if (error && cart.items.length === 0) {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center">
         <p className="text-error text-lg mb-4">{error}</p>
-        <button onClick={loadCart} className="btn-primary">Retry</button>
+        <button onClick={() => dispatch(fetchCart())} className="btn-primary">Retry</button>
       </div>
     )
   }
@@ -117,7 +101,7 @@ const CartPage = () => {
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <div className="text-center">
-          <ShoppingBag className="h-24 w-24 text-secondary-300 mx-auto mb-4" />
+          <ShoppingBag className="h-24 w-24 text-secondary-300 dark:text-secondary-600 mx-auto mb-4" />
           <h1 className="text-2xl font-bold text-text-primary mb-2">Your cart is empty</h1>
           <p className="text-text-secondary mb-6">Looks like you haven't added anything to your cart yet.</p>
           <Link to="/products" className="btn-primary">
@@ -137,7 +121,7 @@ const CartPage = () => {
         <div className="lg:col-span-2">
           <div className="card overflow-hidden">
             {/* Header */}
-            <div className="hidden md:grid grid-cols-12 gap-4 p-4 bg-secondary-50 border-b border-secondary-200">
+            <div className="hidden md:grid grid-cols-12 gap-4 p-4 bg-secondary-50 dark:bg-secondary-800 border-b border-secondary-200 dark:border-secondary-700">
               <div className="col-span-6 font-medium text-text-primary">Product</div>
               <div className="col-span-2 font-medium text-text-primary text-center">Price</div>
               <div className="col-span-2 font-medium text-text-primary text-center">Quantity</div>
@@ -145,7 +129,7 @@ const CartPage = () => {
             </div>
 
             {/* Items */}
-            <div className="divide-y divide-secondary-200">
+            <div className="divide-y divide-secondary-200 dark:divide-secondary-700">
               {items.map((item) => (
                 <div key={item.id} className="p-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
@@ -161,7 +145,7 @@ const CartPage = () => {
                       <div className="flex-1 min-w-0">
                         <Link
                           to={`/products/${item.product?.id || item.productId}`}
-                          className="font-medium text-text-primary hover:text-primary-700 line-clamp-2"
+                          className="font-medium text-text-primary hover:text-primary-600 dark:hover:text-primary-400 line-clamp-2"
                         >
                           {item.product?.name || 'Product'}
                         </Link>
@@ -188,18 +172,18 @@ const CartPage = () => {
                       <div className="flex items-center space-x-2">
                         <button
                           onClick={() => handleQuantityChange(item, item.quantity - 1)}
-                          className="p-1 border border-secondary-300 rounded hover:bg-secondary-50"
-                          disabled={item.quantity <= 1}
+                          className="p-1 border border-secondary-300 rounded hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800 disabled:opacity-50"
+                          disabled={item.quantity <= 1 || loading}
                         >
                           <Minus className="h-4 w-4" />
                         </button>
-                        <span className="px-3 py-1 border border-secondary-300 rounded min-w-[40px] text-center">
+                        <span className="px-3 py-1 border border-secondary-300 rounded min-w-[40px] text-center dark:border-secondary-600 dark:bg-secondary-800">
                           {item.quantity}
                         </span>
                         <button
                           onClick={() => handleQuantityChange(item, item.quantity + 1)}
-                          className="p-1 border border-secondary-300 rounded hover:bg-secondary-50"
-                          disabled={item.quantity >= (item.product?.stockQuantity || 1)}
+                          className="p-1 border border-secondary-300 rounded hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800 disabled:opacity-50"
+                          disabled={item.quantity >= (item.product?.stockQuantity || 1) || loading}
                         >
                           <Plus className="h-4 w-4" />
                         </button>
@@ -218,7 +202,7 @@ const CartPage = () => {
             </div>
 
             {/* Footer Actions */}
-            <div className="p-4 bg-secondary-50 border-t border-secondary-200 flex justify-between items-center">
+            <div className="p-4 bg-secondary-50 dark:bg-secondary-800 border-t border-secondary-200 dark:border-secondary-700 flex justify-between items-center">
               <button
                 onClick={handleClearCart}
                 className="text-error hover:text-error/80 font-medium"
@@ -239,8 +223,8 @@ const CartPage = () => {
 
             {/* Coupon */}
             {cart.couponCode ? (
-              <div className="flex items-center justify-between bg-accent-50 border border-accent-200 rounded-lg px-3 py-2 mb-4">
-                <span className="flex items-center text-sm text-accent-700">
+              <div className="flex items-center justify-between bg-accent-50 dark:bg-accent-900/20 border border-accent-200 dark:border-accent-800 rounded-lg px-3 py-2 mb-4">
+                <span className="flex items-center text-sm text-accent-700 dark:text-accent-300">
                   <Tag className="h-4 w-4 mr-1" /> {cart.couponCode}
                 </span>
                 <button onClick={handleRemoveCoupon} className="text-xs text-error hover:underline">Remove</button>
@@ -252,9 +236,9 @@ const CartPage = () => {
                   value={couponInput}
                   onChange={e => setCouponInput(e.target.value.toUpperCase())}
                   placeholder="Coupon code"
-                  className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                 />
-                <button type="submit" disabled={applyingCoupon} className="btn-outline text-sm px-4">
+                <button type="submit" disabled={applyingCoupon || loading} className="btn-outline text-sm px-4">
                   {applyingCoupon ? '...' : 'Apply'}
                 </button>
               </form>
@@ -268,7 +252,7 @@ const CartPage = () => {
               {cart.discount > 0 && (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Discount</span>
-                  <span className="font-medium text-accent-600">-{formatCurrency(cart.discount)}</span>
+                  <span className="font-medium text-accent-600 dark:text-accent-400">-{formatCurrency(cart.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
@@ -281,10 +265,10 @@ const CartPage = () => {
                 <span className="text-text-secondary">Tax (18% GST)</span>
                 <span className="font-medium text-text-primary">{formatCurrency(cart.tax)}</span>
               </div>
-              <hr className="border-secondary-200" />
+              <hr className="border-secondary-200 dark:border-secondary-700" />
               <div className="flex justify-between text-lg font-bold">
                 <span className="text-text-primary">Total</span>
-                <span className="text-primary-700">{formatCurrency(cart.total)}</span>
+                <span className="text-primary-600 dark:text-primary-400">{formatCurrency(cart.total)}</span>
               </div>
             </div>
 

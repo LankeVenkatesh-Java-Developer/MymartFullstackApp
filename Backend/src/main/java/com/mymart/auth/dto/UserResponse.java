@@ -23,5 +23,6 @@ public class UserResponse {
     private String mobile;
     private String role;
     private String status;
+    private boolean emailVerified;
     private LocalDateTime createdAt;
 }

@@ -10,16 +10,12 @@ import com.mymart.notification.repository.NotificationPreferenceRepository;
 import com.mymart.notification.repository.NotificationRepository;
 import com.mymart.user.entity.User;
 import com.mymart.user.repository.UserRepository;
-import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,13 +32,6 @@ public class NotificationService {
     private final NotificationRepository notificationRepository;
     private final NotificationPreferenceRepository preferenceRepository;
     private final UserRepository userRepository;
-    private final JavaMailSender mailSender;
-
-    @Value("${app.email.from:noreply@mymart.com}")
-    private String fromEmail;
-
-    @Value("${aws.ses.enabled:false}")
-    private boolean sesEnabled;
 
     @Transactional
     public void createNotification(Long userId, String type, String title, String message, String referenceId) {
@@ -64,50 +53,20 @@ public class NotificationService {
         sendExternalNotificationsAsync(user, type, title, message);
     }
 
+    /**
+     * External channels for in-app notifications. Email is intentionally NOT sent
+     * here - all customer-facing emails go through EmailService with branded HTML
+     * templates (welcome, verification, orders, payments, shipping, delivery).
+     */
     @Async("notificationExecutor")
     public void sendExternalNotificationsAsync(User user, String type, String title, String message) {
         try {
             NotificationPreference prefs = preferenceRepository.findByUser_Id(user.getId()).orElse(null);
-            boolean wantsEmail = prefs == null || prefs.isEmailEnabled();
-            boolean wantsOrderUpdates = prefs == null || prefs.isOrderUpdates();
-            boolean isOrderRelated = "ORDER".equals(type) || "PAYMENT".equals(type) || "SHIPPING".equals(type);
-
-            if (wantsEmail && (!isOrderRelated || wantsOrderUpdates)) {
-                sendEmail(user.getEmail(), title, message);
-            }
-            // WhatsApp/SMS channels: logged only until a provider (Twilio/WhatsApp Business) is configured.
             if (prefs != null && prefs.isWhatsappEnabled()) {
                 log.info("[WHATSAPP] Notification for {}: {} - {}", user.getMobile(), title, message);
             }
         } catch (Exception e) {
             log.error("Failed to send external notification to user {}: {}", user.getId(), e.getMessage());
-        }
-    }
-
-    @Async("notificationExecutor")
-    public void sendEmailAsync(String to, String subject, String body) {
-        try {
-            sendEmail(to, subject, body);
-        } catch (Exception e) {
-            log.error("Failed to send email to {}: {}", to, e.getMessage());
-        }
-    }
-
-    private void sendEmail(String to, String subject, String body) {
-        try {
-            MimeMessage mimeMessage = mailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, "UTF-8");
-            helper.setFrom(fromEmail);
-            helper.setTo(to);
-            helper.setSubject(subject);
-            helper.setText(body, false);
-            mailSender.send(mimeMessage);
-            log.debug("Email sent to {}: {}", to, subject);
-        } catch (Exception e) {
-            log.error("Email send failed to {}: {}", to, e.getMessage());
-            if (sesEnabled) {
-                log.warn("SES is enabled but SMTP send failed - check SES SMTP credentials");
-            }
         }
     }
 

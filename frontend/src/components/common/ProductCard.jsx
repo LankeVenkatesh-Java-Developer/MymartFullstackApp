@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import { Star, ShoppingCart, Heart, Eye } from 'lucide-react'
-import { useSelector } from 'react-redux'
-import { cartService } from '../../services/api/cartService'
+import { useSelector, useDispatch } from 'react-redux'
+import { addToCartItem } from '../../store/slices/cartSlice'
 import { wishlistService } from '../../services/api/wishlistService'
 import { formatCurrency, calculateDiscount } from '../../utils/formatters'
 import { toast } from 'react-toastify'
 
 const ProductCard = ({ product }) => {
   const { isAuthenticated } = useSelector(state => state.auth)
+  const dispatch = useDispatch()
 
   const handleAddToCart = async (e) => {
     e.preventDefault()
@@ -17,10 +18,10 @@ const ProductCard = ({ product }) => {
       return
     }
     try {
-      await cartService.addToCart(product.id, 1)
+      await dispatch(addToCartItem({ productId: product.id, quantity: 1 })).unwrap()
       toast.success('Added to cart!')
     } catch (err) {
-      toast.error(err.apiMessage || 'Failed to add to cart')
+      toast.error(typeof err === 'string' ? err : err?.apiMessage || err?.message || 'Failed to add to cart')
     }
   }
 
@@ -52,7 +53,7 @@ const ProductCard = ({ product }) => {
     <Link to={`/products/${product.id}`} className="group">
       <div className="card overflow-hidden hover:shadow-lg transition-shadow duration-300">
         {/* Image */}
-        <div className="relative aspect-square overflow-hidden bg-secondary-100">
+        <div className="relative aspect-square overflow-hidden bg-secondary-100 dark:bg-secondary-800">
           <img
             src={product.images[0]}
             alt={product.name}
@@ -61,7 +62,7 @@ const ProductCard = ({ product }) => {
           
           {/* Discount Badge */}
           {discount > 0 && (
-            <div className="absolute top-2 left-2 bg-error text-white text-xs font-bold px-2 py-1 rounded">
+            <div className="absolute top-2 left-2 bg-error text-white text-xs font-bold px-2 py-1 rounded dark:bg-error">
               {discount}% OFF
             </div>
           )}
@@ -70,21 +71,21 @@ const ProductCard = ({ product }) => {
           <div className="absolute top-2 right-2 flex flex-col space-y-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <button
               onClick={handleAddToCart}
-              className="p-2 bg-surface rounded-full shadow-md hover:bg-primary-700 hover:text-white transition-colors"
+              className="p-2 bg-surface rounded-full shadow-md hover:bg-primary-600 hover:text-white transition-colors dark:bg-surface dark:hover:bg-primary-500"
               title="Add to Cart"
             >
               <ShoppingCart className="h-4 w-4" />
             </button>
             <button
               onClick={handleAddToWishlist}
-              className="p-2 bg-surface rounded-full shadow-md hover:bg-red-500 hover:text-white transition-colors"
+              className="p-2 bg-surface rounded-full shadow-md hover:bg-red-500 hover:text-white transition-colors dark:bg-surface"
               title="Add to Wishlist"
             >
               <Heart className="h-4 w-4" />
             </button>
             <button
               onClick={handleQuickView}
-              className="p-2 bg-surface rounded-full shadow-md hover:bg-primary-700 hover:text-white transition-colors"
+              className="p-2 bg-surface rounded-full shadow-md hover:bg-primary-600 hover:text-white transition-colors dark:bg-surface dark:hover:bg-primary-500"
               title="Quick View"
             >
               <Eye className="h-4 w-4" />
@@ -100,7 +101,7 @@ const ProductCard = ({ product }) => {
           </p>
 
           {/* Name */}
-          <h3 className="font-medium text-text-primary mb-2 line-clamp-2 group-hover:text-primary-700 transition-colors">
+          <h3 className="font-medium text-text-primary mb-2 line-clamp-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
             {product.name}
           </h3>
 
@@ -112,8 +113,8 @@ const ProductCard = ({ product }) => {
                   key={i}
                   className={`h-4 w-4 ${
                     i < Math.floor(product.rating)
-                      ? 'text-yellow-400 fill-current'
-                      : 'text-secondary-300'
+                      ? 'text-yellow-400 dark:text-yellow-300 fill-current'
+                      : 'text-secondary-300 dark:text-secondary-600'
                   }`}
                 />
               ))}
@@ -138,7 +139,7 @@ const ProductCard = ({ product }) => {
           {/* Stock Status */}
           <div className="text-sm">
             {product.stockQuantity > 0 ? (
-              <span className="text-accent-600 font-medium">
+              <span className="text-accent-600 dark:text-accent-400 font-medium">
                 In Stock ({product.stockQuantity})
               </span>
             ) : (

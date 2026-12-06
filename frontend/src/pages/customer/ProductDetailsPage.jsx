@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useSelector, useDispatch } from 'react-redux'
 import {
   Star, ShoppingCart, Heart, Share2, Truck, Shield, RotateCcw,
   Minus, Plus, Loader2, ChevronRight
 } from 'lucide-react'
 import { productService } from '../../services/api/productService'
-import { cartService } from '../../services/api/cartService'
+import { addToCartItem } from '../../store/slices/cartSlice'
 import { wishlistService } from '../../services/api/wishlistService'
 import { reviewService } from '../../services/api/reviewService'
 import { mapProduct, mapPage, unwrap } from '../../utils/apiMappers'
@@ -17,6 +17,7 @@ const ProductDetailsPage = () => {
   const { id } = useParams()
   const navigate = useNavigate()
   const { isAuthenticated } = useSelector(state => state.auth)
+  const dispatch = useDispatch()
 
   const [product, setProduct] = useState(null)
   const [relatedProducts, setRelatedProducts] = useState([])
@@ -98,10 +99,10 @@ const ProductDetailsPage = () => {
     }
     setAddingToCart(true)
     try {
-      await cartService.addToCart(product.id, quantity)
+      await dispatch(addToCartItem({ productId: product.id, quantity })).unwrap()
       toast.success('Added to cart')
     } catch (err) {
-      toast.error(err.apiMessage || 'Failed to add to cart')
+      toast.error(typeof err === 'string' ? err : err?.apiMessage || err?.message || 'Failed to add to cart')
     } finally {
       setAddingToCart(false)
     }
@@ -156,7 +157,7 @@ const ProductDetailsPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-10 w-10 animate-spin text-primary-600" />
+        <Loader2 className="h-10 w-10 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -178,9 +179,9 @@ const ProductDetailsPage = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Breadcrumb */}
       <nav className="flex items-center space-x-2 text-sm text-text-secondary mb-6">
-        <Link to="/" className="hover:text-primary-700">Home</Link>
+        <Link to="/" className="hover:text-primary-600 dark:hover:text-primary-400">Home</Link>
         <ChevronRight className="h-4 w-4" />
-        <Link to="/products" className="hover:text-primary-700">Products</Link>
+        <Link to="/products" className="hover:text-primary-600 dark:hover:text-primary-400">Products</Link>
         <ChevronRight className="h-4 w-4" />
         <span className="text-text-primary">{product.name}</span>
       </nav>
@@ -188,7 +189,7 @@ const ProductDetailsPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
         {/* Image Gallery */}
         <div>
-          <div className="aspect-square bg-secondary-100 rounded-lg overflow-hidden mb-4">
+          <div className="aspect-square bg-secondary-100 dark:bg-secondary-800 rounded-lg overflow-hidden mb-4">
             {product.images?.[selectedImage] ? (
               <img
                 src={product.images[selectedImage]}
@@ -208,7 +209,7 @@ const ProductDetailsPage = () => {
                   key={index}
                   onClick={() => setSelectedImage(index)}
                   className={`w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden border-2 ${
-                    selectedImage === index ? 'border-primary-700' : 'border-secondary-200'
+                    selectedImage === index ? 'border-primary-600 dark:border-primary-500' : 'border-secondary-200 dark:border-secondary-700'
                   }`}
                 >
                   <img src={image} alt={`${product.name} ${index + 1}`} className="w-full h-full object-cover" />
@@ -235,8 +236,8 @@ const ProductDetailsPage = () => {
                   key={i}
                   className={`h-5 w-5 ${
                     i < Math.floor(product.rating)
-                      ? 'text-yellow-400 fill-current'
-                      : 'text-secondary-300'
+                      ? 'text-yellow-400 dark:text-yellow-300 fill-current'
+                      : 'text-secondary-300 dark:text-secondary-600'
                   }`}
                 />
               ))}
@@ -256,7 +257,7 @@ const ProductDetailsPage = () => {
                   <span className="text-xl text-text-secondary line-through">
                     {formatCurrency(product.originalPrice)}
                   </span>
-                  <span className="bg-error text-white text-sm font-bold px-2 py-1 rounded">
+                  <span className="bg-error text-white text-sm font-bold px-2 py-1 rounded dark:bg-error">
                     {discount}% OFF
                   </span>
                 </>
@@ -266,7 +267,7 @@ const ProductDetailsPage = () => {
 
           <div className="mb-6">
             {product.stockQuantity > 0 ? (
-              <span className="text-accent-600 font-medium">
+              <span className="text-accent-600 dark:text-accent-400 font-medium">
                 ✓ In Stock ({product.stockQuantity} available)
               </span>
             ) : (
@@ -283,17 +284,17 @@ const ProductDetailsPage = () => {
             <div className="flex items-center space-x-3">
               <button
                 onClick={() => handleQuantityChange(quantity - 1)}
-                className="p-2 border border-secondary-300 rounded-lg hover:bg-secondary-50"
+                className="p-2 border border-secondary-300 rounded-lg hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
                 disabled={quantity <= 1}
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="px-4 py-2 border border-secondary-300 rounded-lg min-w-[60px] text-center">
+              <span className="px-4 py-2 border border-secondary-300 rounded-lg min-w-[60px] text-center dark:border-secondary-600 dark:bg-secondary-800">
                 {quantity}
               </span>
               <button
                 onClick={() => handleQuantityChange(quantity + 1)}
-                className="p-2 border border-secondary-300 rounded-lg hover:bg-secondary-50"
+                className="p-2 border border-secondary-300 rounded-lg hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
                 disabled={quantity >= product.stockQuantity}
               >
                 <Plus className="h-4 w-4" />
@@ -322,31 +323,31 @@ const ProductDetailsPage = () => {
           <div className="flex items-center space-x-4 mb-6">
             <button
               onClick={handleWishlist}
-              className={`flex items-center space-x-2 ${wishlisted ? 'text-red-500' : 'text-text-secondary hover:text-primary-700'}`}
+              className={`flex items-center space-x-2 ${wishlisted ? 'text-red-500' : 'text-text-secondary hover:text-primary-600 dark:hover:text-primary-400'}`}
             >
               <Heart className={`h-5 w-5 ${wishlisted ? 'fill-current' : ''}`} />
               <span>{wishlisted ? 'In Wishlist' : 'Add to Wishlist'}</span>
             </button>
             <button
               onClick={handleShare}
-              className="flex items-center space-x-2 text-text-secondary hover:text-primary-700"
+              className="flex items-center space-x-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400"
             >
               <Share2 className="h-5 w-5" />
               <span>Share</span>
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-secondary-200">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-secondary-200 dark:border-secondary-700">
             <div className="flex items-center space-x-2">
-              <Truck className="h-5 w-5 text-primary-700" />
+              <Truck className="h-5 w-5 text-primary-600 dark:text-primary-400" />
               <span className="text-sm text-text-secondary">Free Shipping</span>
             </div>
             <div className="flex items-center space-x-2">
-              <Shield className="h-5 w-5 text-accent-600" />
+              <Shield className="h-5 w-5 text-accent-600 dark:text-accent-400" />
               <span className="text-sm text-text-secondary">Secure Payment</span>
             </div>
             <div className="flex items-center space-x-2">
-              <RotateCcw className="h-5 w-5 text-primary-700" />
+              <RotateCcw className="h-5 w-5 text-primary-600 dark:text-primary-400" />
               <span className="text-sm text-text-secondary">Easy Returns</span>
             </div>
           </div>
@@ -355,7 +356,7 @@ const ProductDetailsPage = () => {
 
       {/* Tabs */}
       <div className="mb-8">
-        <div className="border-b border-secondary-200">
+        <div className="border-b border-secondary-200 dark:border-secondary-700">
           <nav className="flex space-x-8">
             {[
               { key: 'description', label: 'Description' },
@@ -367,7 +368,7 @@ const ProductDetailsPage = () => {
                 onClick={() => setActiveTab(tab.key)}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === tab.key
-                    ? 'border-primary-700 text-primary-700'
+                    ? 'border-primary-600 text-primary-600 dark:border-primary-500 dark:text-primary-400'
                     : 'border-transparent text-text-secondary hover:text-text-primary'
                 }`}
               >
@@ -387,7 +388,7 @@ const ProductDetailsPage = () => {
           {activeTab === 'specifications' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {Object.entries(product.specifications || {}).map(([key, value]) => (
-                <div key={key} className="flex justify-between py-2 border-b border-secondary-100">
+                <div key={key} className="flex justify-between py-2 border-b border-secondary-100 dark:border-secondary-700">
                   <span className="text-text-secondary">{key}</span>
                   <span className="font-medium text-text-primary">{value}</span>
                 </div>
@@ -414,7 +415,7 @@ const ProductDetailsPage = () => {
                           type="button"
                           onClick={() => setReviewForm(f => ({ ...f, rating: r }))}
                         >
-                          <Star className={`h-6 w-6 ${r <= reviewForm.rating ? 'text-yellow-400 fill-current' : 'text-secondary-300'}`} />
+                          <Star className={`h-6 w-6 ${r <= reviewForm.rating ? 'text-yellow-400 dark:text-yellow-300 fill-current' : 'text-secondary-300 dark:text-secondary-600'}`} />
                         </button>
                       ))}
                     </div>
@@ -425,7 +426,7 @@ const ProductDetailsPage = () => {
                       placeholder="Review title (optional)"
                       value={reviewForm.title}
                       onChange={e => setReviewForm(f => ({ ...f, title: e.target.value }))}
-                      className="w-full px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      className="w-full px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                     />
                   </div>
                   <div className="mb-4">
@@ -434,7 +435,7 @@ const ProductDetailsPage = () => {
                       rows={4}
                       value={reviewForm.comment}
                       onChange={e => setReviewForm(f => ({ ...f, comment: e.target.value }))}
-                      className="w-full px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      className="w-full px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                     />
                   </div>
                   <button type="submit" disabled={submittingReview} className="btn-primary">
@@ -448,12 +449,12 @@ const ProductDetailsPage = () => {
               ) : (
                 <div className="space-y-6">
                   {reviews.map(review => (
-                    <div key={review.id} className="border-b border-secondary-100 pb-6">
+                    <div key={review.id} className="border-b border-secondary-100 dark:border-secondary-700 pb-6">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center space-x-3">
                           <div className="flex">
                             {[...Array(5)].map((_, i) => (
-                              <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-400 fill-current' : 'text-secondary-300'}`} />
+                              <Star key={i} className={`h-4 w-4 ${i < review.rating ? 'text-yellow-400 dark:text-yellow-300 fill-current' : 'text-secondary-300 dark:text-secondary-600'}`} />
                             ))}
                           </div>
                           <span className="font-medium text-text-primary">{review.userName}</span>
@@ -484,7 +485,7 @@ const ProductDetailsPage = () => {
                 to={`/products/${relatedProduct.id}`}
                 className="card overflow-hidden hover:shadow-lg transition-shadow"
               >
-                <div className="aspect-square bg-secondary-100">
+                <div className="aspect-square bg-secondary-100 dark:bg-secondary-800">
                   {relatedProduct.images?.[0] ? (
                     <img
                       src={relatedProduct.images[0]}

@@ -3,7 +3,7 @@ const Table = ({ headers, children, className = '' }) => {
     <div className={`card overflow-hidden ${className}`}>
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-secondary-50">
+          <thead className="bg-secondary-50 dark:bg-secondary-800">
             <tr>
               {headers.map((header, index) => (
                 <th
@@ -17,7 +17,7 @@ const Table = ({ headers, children, className = '' }) => {
               ))}
             </tr>
           </thead>
-          <tbody className="bg-surface divide-y divide-secondary-200">
+          <tbody className="bg-surface dark:bg-secondary-800 divide-y divide-secondary-200 dark:divide-secondary-700">
             {children}
           </tbody>
         </table>

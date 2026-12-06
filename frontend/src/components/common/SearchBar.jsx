@@ -50,20 +50,20 @@ const SearchBar = () => {
             debouncedSearch(e.target.value)
           }}
           placeholder="Search products..."
-          className="w-full pl-4 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+          className="w-full pl-4 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
         />
         {searchTerm && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-12 p-1 text-text-secondary hover:text-text-primary"
+            className="absolute right-12 p-1 text-text-secondary hover:text-text-primary dark:text-text-secondary dark:hover:text-text-primary"
           >
             <X className="h-4 w-4" />
           </button>
         )}
         <button
           type="submit"
-          className="absolute right-1 p-2 bg-primary-700 hover:bg-primary-800 text-white rounded-lg transition-colors"
+          className="absolute right-1 p-2 bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600 text-white rounded-lg transition-colors"
         >
           <Search className="h-5 w-5" />
         </button>

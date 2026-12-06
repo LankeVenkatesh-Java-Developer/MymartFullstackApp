@@ -9,7 +9,7 @@ const StatCard = ({ title, value, icon: Icon, trend, trendValue, className = '' 
           <p className="text-2xl font-bold text-text-primary mt-1">{value}</p>
           {trend && (
             <div className={`flex items-center mt-2 text-sm ${
-              trend === 'up' ? 'text-accent-600' : 'text-error'
+              trend === 'up' ? 'text-accent-600 dark:text-accent-400' : 'text-error'
             }`}>
               {trend === 'up' ? (
                 <TrendingUp className="h-4 w-4 mr-1" />
@@ -21,8 +21,8 @@ const StatCard = ({ title, value, icon: Icon, trend, trendValue, className = '' 
           )}
         </div>
         {Icon && (
-          <div className="p-3 bg-primary-100 rounded-lg">
-            <Icon className="h-6 w-6 text-primary-700" />
+          <div className="p-3 bg-primary-100 dark:bg-primary-900 rounded-lg">
+            <Icon className="h-6 w-6 text-primary-700 dark:text-primary-300" />
           </div>
         )}
       </div>

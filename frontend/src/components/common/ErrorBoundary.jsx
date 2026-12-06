@@ -23,7 +23,7 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-secondary-50 p-4">
+        <div className="min-h-screen flex items-center justify-center bg-secondary-50 dark:bg-secondary-900 p-4">
           <div className="text-center max-w-md">
             <AlertTriangle className="h-16 w-16 text-error mx-auto mb-4" />
             <h1 className="text-2xl font-bold text-text-primary mb-2">Something went wrong</h1>

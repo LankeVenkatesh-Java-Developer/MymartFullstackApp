@@ -113,7 +113,7 @@ const ProductListingPage = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products..."
-            className="flex-1 px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="flex-1 px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           />
           <button type="submit" className="btn-primary px-6">Search</button>
         </div>
@@ -125,7 +125,7 @@ const ProductListingPage = () => {
           lg:w-64 flex-shrink-0
           ${showFilters ? 'block' : 'hidden lg:block'}
         `}>
-          <div className="card p-6 sticky top-24">
+          <div className="card p-6 sticky top-24 border border-secondary-200 dark:border-secondary-700">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-lg font-semibold text-text-primary">Filters</h2>
               <button
@@ -247,13 +247,13 @@ const ProductListingPage = () => {
               <div className="flex items-center space-x-2">
                 <button
                   onClick={() => setViewMode('grid')}
-                  className={`p-2 rounded ${viewMode === 'grid' ? 'bg-primary-700 text-white' : 'bg-secondary-100 text-text-secondary'}`}
+                  className={`p-2 rounded ${viewMode === 'grid' ? 'bg-primary-600 text-white dark:bg-primary-500' : 'bg-secondary-100 text-text-secondary dark:bg-secondary-800'}`}
                 >
                   <Grid className="h-4 w-4" />
                 </button>
                 <button
                   onClick={() => setViewMode('list')}
-                  className={`p-2 rounded ${viewMode === 'list' ? 'bg-primary-700 text-white' : 'bg-secondary-100 text-text-secondary'}`}
+                  className={`p-2 rounded ${viewMode === 'list' ? 'bg-primary-600 text-white dark:bg-primary-500' : 'bg-secondary-100 text-text-secondary dark:bg-secondary-800'}`}
                 >
                   <List className="h-4 w-4" />
                 </button>
@@ -263,7 +263,7 @@ const ProductListingPage = () => {
               <select
                 value={sort}
                 onChange={(e) => { setSort(e.target.value); setPage(1); }}
-                className="px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm"
+                className="px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               >
                 <option value="popularity">Popularity</option>
                 <option value="price_low_high">Price: Low to High</option>
@@ -277,7 +277,7 @@ const ProductListingPage = () => {
           {/* Products Grid */}
           {loading ? (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+              <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
             </div>
           ) : error ? (
             <div className="text-center py-12">
@@ -307,7 +307,7 @@ const ProductListingPage = () => {
                   <button
                     onClick={() => handlePageChange(page - 1)}
                     disabled={page === 1}
-                    className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+                    className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -318,8 +318,8 @@ const ProductListingPage = () => {
                       onClick={() => handlePageChange(i + 1)}
                       className={`px-4 py-2 rounded-lg ${
                         page === i + 1
-                          ? 'bg-primary-700 text-white'
-                          : 'border border-secondary-300 hover:bg-secondary-50'
+                          ? 'bg-primary-600 text-white dark:bg-primary-500'
+                          : 'border border-secondary-300 hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800'
                       }`}
                     >
                       {i + 1}
@@ -329,7 +329,7 @@ const ProductListingPage = () => {
                   <button
                     onClick={() => handlePageChange(page + 1)}
                     disabled={page === totalPages}
-                    className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+                    className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>

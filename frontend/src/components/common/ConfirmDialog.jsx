@@ -25,11 +25,11 @@ const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText
       case 'danger':
         return 'text-error'
       case 'warning':
-        return 'text-yellow-500'
+        return 'text-yellow-500 dark:text-yellow-400'
       case 'info':
-        return 'text-primary-700'
+        return 'text-primary-600 dark:text-primary-400'
       default:
-        return 'text-yellow-500'
+        return 'text-yellow-500 dark:text-yellow-400'
     }
   }
 
@@ -38,17 +38,17 @@ const ConfirmDialog = ({ isOpen, onClose, onConfirm, title, message, confirmText
       case 'danger':
         return 'bg-error hover:bg-error/80'
       case 'warning':
-        return 'bg-yellow-500 hover:bg-yellow-600'
+        return 'bg-yellow-500 hover:bg-yellow-600 dark:bg-yellow-600 dark:hover:bg-yellow-700'
       case 'info':
-        return 'bg-primary-700 hover:bg-primary-800'
+        return 'bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600'
       default:
-        return 'bg-primary-700 hover:bg-primary-800'
+        return 'bg-primary-600 hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-600'
     }
   }
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-surface rounded-lg p-6 max-w-md w-full">
+      <div className="bg-surface dark:bg-secondary-800 rounded-lg p-6 max-w-md w-full">
         <div className="flex items-start space-x-4">
           <div className={`flex-shrink-0 ${getIconColor()}`}>
             <AlertTriangle className="h-6 w-6" />

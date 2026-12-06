@@ -37,9 +37,13 @@ export const updateCategory = createAsyncThunk(
 
 export const deleteCategory = createAsyncThunk(
   'categories/deleteCategory',
-  async (id) => {
-    await categoryService.deleteCategory(id)
-    return id
+  async (id, { rejectWithValue }) => {
+    try {
+      await categoryService.deleteCategory(id)
+      return id
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to delete category')
+    }
   }
 )
 

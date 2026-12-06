@@ -8,7 +8,7 @@ const Breadcrumb = ({ items, className = '' }) => {
         <div key={index} className="flex items-center">
           {index > 0 && <ChevronRight className="h-4 w-4 mx-2" />}
           {item.path ? (
-            <Link to={item.path} className="hover:text-primary-700 transition-colors">
+            <Link to={item.path} className="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
               {item.label}
             </Link>
           ) : (

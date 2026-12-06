@@ -18,14 +18,14 @@ const statusOrder = ['CREATED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_D
 
 const getOrderStatusColor = (status) => {
   const colors = {
-    CREATED: 'bg-blue-100 text-blue-800',
-    CONFIRMED: 'bg-indigo-100 text-indigo-800',
-    PROCESSING: 'bg-yellow-100 text-yellow-800',
-    SHIPPED: 'bg-purple-100 text-purple-800',
-    OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-800',
-    DELIVERED: 'bg-green-100 text-green-800',
-    CANCELLED: 'bg-red-100 text-red-800',
-    RETURNED: 'bg-gray-100 text-gray-800',
+    CREATED: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200',
+    CONFIRMED: 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200',
+    PROCESSING: 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200',
+    SHIPPED: 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200',
+    OUT_FOR_DELIVERY: 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200',
+    DELIVERED: 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200',
+    CANCELLED: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200',
+    RETURNED: 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200',
   }
   return colors[status] || 'bg-secondary-100 text-text-secondary'
 }
@@ -78,7 +78,7 @@ const OrderDetailsPage = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-10 w-10 animate-spin text-primary-600" />
+        <Loader2 className="h-10 w-10 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -101,7 +101,7 @@ const OrderDetailsPage = () => {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div>
-          <Link to="/orders" className="flex items-center text-text-secondary hover:text-primary-700 mb-2">
+          <Link to="/orders" className="flex items-center text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 mb-2">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Orders
           </Link>
@@ -124,7 +124,7 @@ const OrderDetailsPage = () => {
       </div>
 
       {order.status === 'CANCELLED' && (
-        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 flex items-center">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-300 px-4 py-3 rounded-lg mb-6 flex items-center">
           <XCircle className="h-5 w-5 mr-2" />
           This order has been cancelled.
         </div>
@@ -147,8 +147,8 @@ const OrderDetailsPage = () => {
                     <div key={step.status} className="flex flex-col items-center flex-1">
                       <div className={`
                         w-12 h-12 rounded-full flex items-center justify-center mb-2
-                        ${isCompleted ? 'bg-accent-600 text-white' : 'bg-secondary-200 text-text-secondary'}
-                        ${isCurrent ? 'ring-4 ring-accent-200' : ''}
+                        ${isCompleted ? 'bg-accent-600 text-white dark:bg-accent-500' : 'bg-secondary-200 dark:bg-secondary-700 text-text-secondary'}
+                        ${isCurrent ? 'ring-4 ring-accent-200 dark:ring-accent-800' : ''}
                       `}>
                         <Icon className="h-6 w-6" />
                       </div>
@@ -167,8 +167,8 @@ const OrderDetailsPage = () => {
             <h2 className="text-xl font-bold text-text-primary mb-4">Order Items</h2>
             <div className="space-y-4">
               {order.items.map((item) => (
-                <div key={item.productId} className="flex items-center space-x-4 p-4 bg-secondary-50 rounded-lg">
-                  <div className="w-16 h-16 bg-secondary-200 rounded-lg flex items-center justify-center overflow-hidden">
+                <div key={item.productId} className="flex items-center space-x-4 p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
+                  <div className="w-16 h-16 bg-secondary-200 dark:bg-secondary-700 rounded-lg flex items-center justify-center overflow-hidden">
                     {item.image ? (
                       <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
                     ) : (
@@ -221,7 +221,7 @@ const OrderDetailsPage = () => {
               {order.discount > 0 && (
                 <div className="flex justify-between">
                   <span className="text-text-secondary">Discount</span>
-                  <span className="font-medium text-accent-600">-{formatCurrency(order.discount)}</span>
+                  <span className="font-medium text-accent-600 dark:text-accent-400">-{formatCurrency(order.discount)}</span>
                 </div>
               )}
               <div className="flex justify-between">
@@ -234,10 +234,10 @@ const OrderDetailsPage = () => {
                 <span className="text-text-secondary">Tax</span>
                 <span className="font-medium text-text-primary">{formatCurrency(order.tax)}</span>
               </div>
-              <hr className="border-secondary-200" />
+              <hr className="border-secondary-200 dark:border-secondary-700" />
               <div className="flex justify-between text-lg font-bold">
                 <span className="text-text-primary">Total</span>
-                <span className="text-primary-700">{formatCurrency(order.total)}</span>
+                <span className="text-primary-600 dark:text-primary-400">{formatCurrency(order.total)}</span>
               </div>
             </div>
           </div>
@@ -255,7 +255,7 @@ const OrderDetailsPage = () => {
               </div>
               <div className="flex justify-between">
                 <span className="text-text-secondary">Status</span>
-                <span className={`font-medium ${order.paymentStatus === 'PAID' ? 'text-accent-600' : 'text-yellow-600'}`}>
+                <span className={`font-medium ${order.paymentStatus === 'PAID' ? 'text-accent-600 dark:text-accent-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
                   {order.paymentStatus}
                 </span>
               </div>
@@ -276,7 +276,7 @@ const OrderDetailsPage = () => {
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Reason for cancellation (optional)"
-              className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 mb-4"
+              className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary mb-4"
               rows={3}
             />
             <div className="flex justify-end space-x-3">

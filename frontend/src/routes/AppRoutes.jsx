@@ -27,12 +27,14 @@ import CustomerManagement from '../pages/admin/CustomerManagement'
 import ReportsPage from '../pages/admin/ReportsPage'
 import AdminNotifications from '../pages/admin/AdminNotifications'
 import AdminSettings from '../pages/admin/AdminSettings'
+import EmailSettingsPage from '../pages/admin/EmailSettingsPage'
 
 // Auth Pages
 import LoginPage from '../pages/auth/LoginPage'
 import RegisterPage from '../pages/auth/RegisterPage'
 import ForgotPasswordPage from '../pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '../pages/auth/ResetPasswordPage'
+import VerifyEmailPage from '../pages/auth/VerifyEmailPage'
 
 // Error Pages
 import NotFoundPage from '../pages/errors/NotFoundPage'
@@ -47,6 +49,7 @@ const AppRoutes = () => {
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="verify-email" element={<VerifyEmailPage />} />
       </Route>
 
       {/* Customer Routes */}
@@ -108,6 +111,7 @@ const AppRoutes = () => {
         <Route path="reports" element={<ReportsPage />} />
         <Route path="notifications" element={<AdminNotifications />} />
         <Route path="settings" element={<AdminSettings />} />
+        <Route path="email" element={<EmailSettingsPage />} />
       </Route>
 
       {/* Error Routes */}

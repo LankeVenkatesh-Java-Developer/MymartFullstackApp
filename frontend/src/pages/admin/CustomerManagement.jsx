@@ -92,13 +92,13 @@ const CustomerManagement = () => {
               placeholder="Search customers..."
               value={searchTerm}
               onChange={(e) => { setSearchTerm(e.target.value); setPage(1); }}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Statuses</option>
             <option value="ACTIVE">Active</option>
@@ -111,7 +111,7 @@ const CustomerManagement = () => {
       <div className="card overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
           </div>
         ) : error ? (
           <div className="text-center py-12">
@@ -121,7 +121,7 @@ const CustomerManagement = () => {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[700px]">
-              <thead className="bg-secondary-50">
+              <thead className="bg-secondary-50 dark:bg-secondary-800">
                 <tr>
                   <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Customer</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Contact</th>
@@ -130,7 +130,7 @@ const CustomerManagement = () => {
                   <th className="px-4 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
-              <tbody className="bg-surface divide-y divide-secondary-200">
+              <tbody className="bg-surface divide-y divide-secondary-200 dark:divide-secondary-700">
                 {customers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-4 py-12 text-center text-text-secondary">
@@ -138,10 +138,10 @@ const CustomerManagement = () => {
                     </td>
                   </tr>
                 ) : customers.map((customer) => (
-                  <tr key={customer.id} className="hover:bg-secondary-50">
+                  <tr key={customer.id} className="hover:bg-secondary-50 dark:hover:bg-secondary-800">
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="flex items-center">
-                        <div className="w-10 h-10 bg-primary-600 rounded-full flex items-center justify-center mr-3">
+                        <div className="w-10 h-10 bg-primary-600 dark:bg-primary-500 rounded-full flex items-center justify-center mr-3">
                           <span className="text-white font-semibold text-sm">
                             {(customer.firstName || '?')[0]}{(customer.lastName || '?')[0]}
                           </span>
@@ -160,8 +160,8 @@ const CustomerManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                         customer.status === 'ACTIVE'
-                          ? 'bg-accent-100 text-accent-800'
-                          : 'bg-secondary-100 text-text-secondary'
+                          ? 'bg-accent-100 dark:bg-accent-900 text-accent-800 dark:text-accent-200'
+                          : 'bg-secondary-100 dark:bg-secondary-800 text-text-secondary'
                       }`}>
                         {customer.status}
                       </span>
@@ -172,13 +172,13 @@ const CustomerManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => openCustomerDetails(customer)}
-                        className="text-primary-700 hover:text-primary-800 mr-3"
+                        className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 mr-3"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
                       <button
                         onClick={() => handleToggleStatus(customer)}
-                        className={customer.status === 'ACTIVE' ? 'text-error hover:text-error/80' : 'text-accent-600 hover:text-accent-700'}
+                        className={customer.status === 'ACTIVE' ? 'text-error hover:text-error/80' : 'text-accent-600 dark:text-accent-400 hover:text-accent-700'}
                       >
                         {customer.status === 'ACTIVE' ? (
                           <UserX className="h-4 w-4" />
@@ -201,7 +201,7 @@ const CustomerManagement = () => {
           <button
             onClick={() => setPage(p => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+            className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
@@ -211,7 +211,7 @@ const CustomerManagement = () => {
           <button
             onClick={() => setPage(p => Math.min(pagination.totalPages, p + 1))}
             disabled={page === pagination.totalPages}
-            className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+            className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -236,7 +236,7 @@ const CustomerManagement = () => {
               {/* Customer Info */}
               <div className="space-y-4">
                 <div className="flex items-center space-x-4">
-                  <div className="w-16 h-16 bg-primary-600 rounded-full flex items-center justify-center">
+                  <div className="w-16 h-16 bg-primary-600 dark:bg-primary-500 rounded-full flex items-center justify-center">
                     <span className="text-white font-bold text-xl">
                       {(selectedCustomer.firstName || '?')[0]}{(selectedCustomer.lastName || '?')[0]}
                     </span>
@@ -256,7 +256,7 @@ const CustomerManagement = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-text-secondary">Status:</span>
-                    <span className={`font-medium ${selectedCustomer.status === 'ACTIVE' ? 'text-accent-600' : 'text-error'}`}>
+                    <span className={`font-medium ${selectedCustomer.status === 'ACTIVE' ? 'text-accent-600 dark:text-accent-400' : 'text-error'}`}>
                       {selectedCustomer.status}
                     </span>
                   </div>
@@ -273,13 +273,13 @@ const CustomerManagement = () => {
                 <div className="space-y-2 max-h-64 overflow-y-auto">
                   {ordersLoading ? (
                     <div className="flex justify-center py-8">
-                      <Loader2 className="h-6 w-6 animate-spin text-primary-600" />
+                      <Loader2 className="h-6 w-6 animate-spin text-primary-600 dark:text-primary-400" />
                     </div>
                   ) : customerOrders.length === 0 ? (
                     <p className="text-text-secondary text-sm">No orders found</p>
                   ) : (
                     customerOrders.map((order) => (
-                      <div key={order.id} className="flex justify-between items-center p-3 bg-secondary-50 rounded-lg">
+                      <div key={order.id} className="flex justify-between items-center p-3 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                         <div>
                           <p className="font-medium text-text-primary">{order.orderNumber || order.displayId}</p>
                           <p className="text-sm text-text-secondary">{formatDate(order.createdAt)}</p>

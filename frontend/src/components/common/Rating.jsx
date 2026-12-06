@@ -15,10 +15,10 @@ const Rating = ({ value, max = 5, size = 'md', showValue = false, className = ''
             key={index}
             className={`${sizes[size]} ${
               index < Math.floor(value)
-                ? 'text-yellow-400 fill-yellow-400'
+                ? 'text-yellow-400 dark:text-yellow-300 fill-yellow-400'
                 : index < value
-                ? 'text-yellow-400 fill-yellow-400/50'
-                : 'text-secondary-300'
+                ? 'text-yellow-400 dark:text-yellow-300 fill-yellow-400/50'
+                : 'text-secondary-300 dark:text-secondary-600'
             }`}
           />
         ))}

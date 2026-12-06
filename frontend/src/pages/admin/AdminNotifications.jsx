@@ -47,7 +47,7 @@ const AdminNotifications = () => {
       case 'SPECIAL_OFFER':
         return <Tag className="h-5 w-5 text-purple-500" />
       default:
-        return <Bell className="h-5 w-5 text-gray-500" />
+        return <Bell className="h-5 w-5 text-text-secondary" />
     }
   }
 
@@ -112,7 +112,7 @@ const AdminNotifications = () => {
           <button
             onClick={() => setFilter('all')}
             className={`px-4 py-2 rounded-lg font-medium ${
-              filter === 'all' ? 'bg-primary-700 text-white' : 'bg-secondary-100 text-text-secondary hover:bg-secondary-200'
+              filter === 'all' ? 'bg-primary-600 text-white dark:bg-primary-500' : 'bg-secondary-100 dark:bg-secondary-800 text-text-secondary hover:bg-secondary-200 dark:hover:bg-secondary-700'
             }`}
           >
             All ({notifications.length})
@@ -120,7 +120,7 @@ const AdminNotifications = () => {
           <button
             onClick={() => setFilter('unread')}
             className={`px-4 py-2 rounded-lg font-medium ${
-              filter === 'unread' ? 'bg-primary-700 text-white' : 'bg-secondary-100 text-text-secondary hover:bg-secondary-200'
+              filter === 'unread' ? 'bg-primary-600 text-white dark:bg-primary-500' : 'bg-secondary-100 dark:bg-secondary-800 text-text-secondary hover:bg-secondary-200 dark:hover:bg-secondary-700'
             }`}
           >
             Unread ({unreadCount})
@@ -128,7 +128,7 @@ const AdminNotifications = () => {
           <button
             onClick={() => setFilter('read')}
             className={`px-4 py-2 rounded-lg font-medium ${
-              filter === 'read' ? 'bg-primary-700 text-white' : 'bg-secondary-100 text-text-secondary hover:bg-secondary-200'
+              filter === 'read' ? 'bg-primary-600 text-white dark:bg-primary-500' : 'bg-secondary-100 dark:bg-secondary-800 text-text-secondary hover:bg-secondary-200 dark:hover:bg-secondary-700'
             }`}
           >
             Read ({notifications.length - unreadCount})
@@ -140,7 +140,7 @@ const AdminNotifications = () => {
       <div className="space-y-4">
         {loading ? (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
           </div>
         ) : error ? (
           <div className="card p-12 text-center">
@@ -149,7 +149,7 @@ const AdminNotifications = () => {
           </div>
         ) : filteredNotifications.length === 0 ? (
           <div className="card p-12 text-center">
-            <Bell className="h-16 w-16 text-secondary-300 mx-auto mb-4" />
+            <Bell className="h-16 w-16 text-secondary-300 dark:text-secondary-600 mx-auto mb-4" />
             <h3 className="text-lg font-medium text-text-primary mb-2">No notifications</h3>
             <p className="text-text-secondary">
               {filter === 'unread' ? 'No unread notifications' : 'No notifications found'}
@@ -159,7 +159,7 @@ const AdminNotifications = () => {
           filteredNotifications.map((notification) => (
             <div
               key={notification.id}
-              className={`card p-6 ${!notification.read ? 'border-l-4 border-l-primary-700' : ''}`}
+              className={`card p-6 ${!notification.read ? 'border-l-4 border-l-primary-600 dark:border-l-primary-500' : ''}`}
             >
               <div className="flex items-start space-x-4">
                 <div className="flex-shrink-0 mt-1">
@@ -182,7 +182,7 @@ const AdminNotifications = () => {
                       {!notification.read && (
                         <button
                           onClick={() => handleMarkAsRead(notification.id)}
-                          className="p-2 text-text-secondary hover:text-primary-700 transition-colors"
+                          className="p-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                           title="Mark as read"
                         >
                           <Check className="h-4 w-4" />
@@ -196,7 +196,7 @@ const AdminNotifications = () => {
                         <Trash2 className="h-4 w-4" />
                       </button>
                       {!notification.read && (
-                        <div className="w-2 h-2 bg-primary-600 rounded-full"></div>
+                        <div className="w-2 h-2 bg-primary-600 dark:bg-primary-500 rounded-full"></div>
                       )}
                     </div>
                   </div>

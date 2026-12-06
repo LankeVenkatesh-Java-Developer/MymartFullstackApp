@@ -2,6 +2,7 @@ package com.mymart.payment.service;
 
 import com.mymart.common.exception.*;
 import com.mymart.common.utils.SecurityUtils;
+import com.mymart.email.service.EmailService;
 import com.mymart.notification.service.NotificationService;
 import com.mymart.order.entity.Order;
 import com.mymart.order.entity.OrderStatus;
@@ -33,6 +34,7 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderService orderService;
     private final NotificationService notificationService;
+    private final EmailService emailService;
     private final Map<String, PaymentGateway> gateways;
     private final String defaultGateway;
     private final String currency;
@@ -40,12 +42,14 @@ public class PaymentService {
     public PaymentService(PaymentRepository paymentRepository,
                           OrderService orderService,
                           NotificationService notificationService,
+                          EmailService emailService,
                           List<PaymentGateway> gatewayList,
                           @Value("${app.payment.default-gateway:sandbox}") String defaultGateway,
                           @Value("${app.payment.currency:INR}") String currency) {
         this.paymentRepository = paymentRepository;
         this.orderService = orderService;
         this.notificationService = notificationService;
+        this.emailService = emailService;
         this.gateways = gatewayList.stream()
                 .collect(Collectors.toMap(g -> g.getName().toUpperCase(), Function.identity()));
         this.defaultGateway = defaultGateway.toUpperCase();
@@ -128,6 +132,7 @@ public class PaymentService {
             payment.setFailureReason("Signature verification failed");
             paymentRepository.save(payment);
             orderService.markOrderPaymentFailed(payment.getOrder().getId(), "Payment verification failed");
+            emailService.sendPaymentFailed(payment.getOrder(), "Payment signature verification failed");
             throw new PaymentException("Payment signature verification failed");
         }
 
@@ -145,6 +150,8 @@ public class PaymentService {
                 "Payment of " + payment.getAmount() + " for order "
                         + payment.getOrder().getOrderNumber() + " was successful.",
                 payment.getOrder().getOrderNumber());
+
+        emailService.sendPaymentConfirmation(payment.getOrder(), payment);
 
         return toResponse(payment);
     }

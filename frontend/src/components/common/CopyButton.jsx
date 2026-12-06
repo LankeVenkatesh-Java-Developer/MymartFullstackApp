@@ -20,7 +20,7 @@ const CopyButton = ({ text, className = '' }) => {
   return (
     <button
       onClick={handleCopy}
-      className={`p-2 text-text-secondary hover:text-primary-700 transition-colors ${className}`}
+      className={`p-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors ${className}`}
       title="Copy to clipboard"
     >
       {copied ? (

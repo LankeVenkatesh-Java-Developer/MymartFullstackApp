@@ -52,8 +52,8 @@ const PaymentMethodSelector = ({ selectedMethod, onMethodChange }) => {
             key={method.id}
             className={`block p-4 border-2 rounded-lg cursor-pointer transition-colors ${
               isSelected
-                ? 'border-primary-700 bg-primary-50'
-                : 'border-secondary-200 hover:border-secondary-300'
+                ? 'border-primary-600 bg-primary-50 dark:border-primary-500 dark:bg-primary-900/20'
+                : 'border-secondary-200 dark:border-secondary-700 hover:border-secondary-300 dark:hover:border-secondary-600'
             }`}
           >
             <div className="flex items-center">
@@ -73,7 +73,7 @@ const PaymentMethodSelector = ({ selectedMethod, onMethodChange }) => {
                       <h3 className="font-semibold text-text-primary flex items-center">
                         {method.name}
                         {method.popular && (
-                          <span className="ml-2 px-2 py-0.5 bg-accent-100 text-accent-800 text-xs font-medium rounded">
+                          <span className="ml-2 px-2 py-0.5 bg-accent-100 dark:bg-accent-900 text-accent-800 dark:text-accent-200 text-xs font-medium rounded">
                             Popular
                           </span>
                         )}
@@ -82,7 +82,7 @@ const PaymentMethodSelector = ({ selectedMethod, onMethodChange }) => {
                     </div>
                   </div>
                   {isSelected && (
-                    <Check className="h-5 w-5 text-primary-700" />
+                    <Check className="h-5 w-5 text-primary-600 dark:text-primary-400" />
                   )}
                 </div>
               </div>

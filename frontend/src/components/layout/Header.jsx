@@ -1,10 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { ShoppingCart, User, Menu, X } from 'lucide-react'
 import { logout } from '../../store/slices/authSlice'
-import { cartService } from '../../services/api/cartService'
-import { mapCart, unwrap } from '../../utils/apiMappers'
+import { fetchCart } from '../../store/slices/cartSlice'
 import SearchBar from '../common/SearchBar'
 import NotificationDropdown from '../common/NotificationDropdown'
 import ThemeToggle from '../common/ThemeToggle'
@@ -12,24 +11,18 @@ import ThemeToggle from '../common/ThemeToggle'
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
-  const [cartCount, setCartCount] = useState(0)
   const { isAuthenticated, user } = useSelector(state => state.auth)
+  const { cart } = useSelector(state => state.cart)
   const dispatch = useDispatch()
   const navigate = useNavigate()
-  const location = useLocation()
+
+  const cartCount = cart.items.reduce((total, item) => total + item.quantity, 0)
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      setCartCount(0)
-      return
+    if (isAuthenticated) {
+      dispatch(fetchCart())
     }
-    cartService.getCart()
-      .then(res => {
-        const cart = mapCart(unwrap(res))
-        setCartCount(cart.items.reduce((total, item) => total + item.quantity, 0))
-      })
-      .catch(() => setCartCount(0))
-  }, [isAuthenticated, location.pathname])
+  }, [isAuthenticated, dispatch])
 
   const handleLogout = () => {
     dispatch(logout())
@@ -37,12 +30,12 @@ const Header = () => {
   }
 
   return (
-    <header className="bg-surface shadow-sm sticky top-0 z-50">
+    <header className="bg-surface shadow-sm sticky top-0 z-50 border-b border-secondary-200 dark:border-secondary-700">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
           <Link to="/" className="flex items-center">
-            <span className="text-2xl font-bold text-primary-700">MyMart</span>
+            <span className="text-2xl font-bold text-primary-600 dark:text-primary-400">MyMart</span>
           </Link>
 
           {/* Search Bar - Desktop */}
@@ -61,10 +54,10 @@ const Header = () => {
             )}
 
             {/* Cart */}
-            <Link to="/cart" className="relative p-2 text-text-secondary hover:text-primary-700 transition-colors">
+            <Link to="/cart" className="relative p-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
               <ShoppingCart className="h-6 w-6" />
               {cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-accent-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-accent-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center dark:bg-accent-500">
                   {cartCount > 99 ? '99+' : cartCount}
                 </span>
               )}
@@ -75,33 +68,33 @@ const Header = () => {
               <div className="relative">
                 <button
                   onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-                  className="flex items-center space-x-2 p-2 text-text-secondary hover:text-primary-700 transition-colors"
+                  className="flex items-center space-x-2 p-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
                 >
                   <User className="h-6 w-6" />
-                  <span className="hidden md:block text-sm font-medium">
+                  <span className="hidden md:block text-sm font-medium text-text-primary">
                     {user?.firstName}
                   </span>
                 </button>
 
                 {isUserMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-surface rounded-lg shadow-lg border border-secondary-200 py-2">
+                  <div className="absolute right-0 mt-2 w-48 bg-surface rounded-lg shadow-lg border border-secondary-200 dark:border-secondary-700 py-2">
                     <Link
                       to="/profile"
-                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50"
+                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800"
                       onClick={() => setIsUserMenuOpen(false)}
                     >
                       My Profile
                     </Link>
                     <Link
                       to="/orders"
-                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50"
+                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800"
                       onClick={() => setIsUserMenuOpen(false)}
                     >
                       My Orders
                     </Link>
                     <Link
                       to="/addresses"
-                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50"
+                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800"
                       onClick={() => setIsUserMenuOpen(false)}
                     >
                       My Addresses
@@ -109,16 +102,16 @@ const Header = () => {
                     {user?.role === 'ADMIN' && (
                       <Link
                         to="/admin"
-                        className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50"
+                        className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800"
                         onClick={() => setIsUserMenuOpen(false)}
                       >
                         Admin Dashboard
                       </Link>
                     )}
-                    <hr className="my-2 border-secondary-200" />
+                    <hr className="my-2 border-secondary-200 dark:border-secondary-700" />
                     <button
                       onClick={handleLogout}
-                      className="w-full text-left px-4 py-2 text-sm text-error hover:bg-secondary-50"
+                      className="w-full text-left px-4 py-2 text-sm text-error hover:bg-secondary-50 dark:hover:bg-secondary-800"
                     >
                       Logout
                     </button>
@@ -145,7 +138,7 @@ const Header = () => {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden p-2 text-text-secondary hover:text-primary-700"
+              className="md:hidden p-2 text-text-secondary hover:text-primary-600 dark:hover:text-primary-400"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -159,25 +152,25 @@ const Header = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t border-secondary-200 py-4">
+          <div className="md:hidden border-t border-secondary-200 dark:border-secondary-700 py-4">
             <nav className="flex flex-col space-y-2">
               <Link
                 to="/"
-                className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Home
               </Link>
               <Link
                 to="/products"
-                className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Products
               </Link>
               <Link
                 to="/products?offers=true"
-                className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Special Offers
@@ -186,21 +179,21 @@ const Header = () => {
                 <>
                   <Link
                     to="/orders"
-                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     My Orders
                   </Link>
                   <Link
                     to="/profile"
-                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     My Profile
                   </Link>
                   <Link
                     to="/addresses"
-                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     My Addresses
@@ -208,7 +201,7 @@ const Header = () => {
                   {user?.role === 'ADMIN' && (
                     <Link
                       to="/admin"
-                      className="px-4 py-2 text-text-primary hover:bg-secondary-50 rounded-lg"
+                      className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
                       onClick={() => setIsMobileMenuOpen(false)}
                     >
                       Admin Dashboard

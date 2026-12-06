@@ -9,9 +9,9 @@ const ProgressBar = ({ value, max = 100, className = '', showLabel = false }) =>
           <span className="text-text-secondary">{max}</span>
         </div>
       )}
-      <div className="w-full bg-secondary-200 rounded-full h-2">
+      <div className="w-full bg-secondary-200 dark:bg-secondary-700 rounded-full h-2">
         <div
-          className="bg-primary-700 h-2 rounded-full transition-all duration-300"
+          className="bg-primary-600 dark:bg-primary-500 h-2 rounded-full transition-all duration-300"
           style={{ width: `${percentage}%` }}
         />
       </div>

@@ -84,7 +84,7 @@ const OrderManagement = () => {
   if (loading && adminOrders.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -117,13 +117,13 @@ const OrderManagement = () => {
               placeholder="Search orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Statuses</option>
             {orderStatuses.map((status) => (
@@ -136,7 +136,7 @@ const OrderManagement = () => {
             type="date"
             value={dateFilter}
             onChange={(e) => setDateFilter(e.target.value)}
-            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           />
         </div>
       </div>
@@ -145,7 +145,7 @@ const OrderManagement = () => {
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[800px]">
-            <thead className="bg-secondary-50">
+            <thead className="bg-secondary-50 dark:bg-secondary-800">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Order ID</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Customer</th>
@@ -156,7 +156,7 @@ const OrderManagement = () => {
                 <th className="px-4 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-surface divide-y divide-secondary-200">
+            <tbody className="bg-surface divide-y divide-secondary-200 dark:divide-secondary-700">
               {filteredOrders.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-8 text-center text-text-secondary">
@@ -165,7 +165,7 @@ const OrderManagement = () => {
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-secondary-50">
+                  <tr key={order.id} className="hover:bg-secondary-50 dark:hover:bg-secondary-800">
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="text-sm font-medium text-text-primary">{order.orderNumber}</span>
                     </td>
@@ -192,7 +192,7 @@ const OrderManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => setSelectedOrder(order)}
-                        className="text-primary-700 hover:text-primary-800"
+                        className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300"
                       >
                         <Eye className="h-4 w-4" />
                       </button>
@@ -271,7 +271,7 @@ const OrderManagement = () => {
                     </div>
                     <div className="flex justify-between">
                       <span className="text-text-secondary">Status:</span>
-                      <span className={`font-medium ${selectedOrder.paymentStatus === 'PAID' ? 'text-accent-600' : 'text-yellow-600'}`}>
+                      <span className={`font-medium ${selectedOrder.paymentStatus === 'PAID' ? 'text-accent-600 dark:text-accent-400' : 'text-yellow-600 dark:text-yellow-400'}`}>
                         {selectedOrder.paymentStatus}
                       </span>
                     </div>
@@ -285,7 +285,7 @@ const OrderManagement = () => {
                   <h3 className="font-semibold text-text-primary mb-2">Order Items</h3>
                   <div className="space-y-2">
                     {selectedOrder.items?.map((item) => (
-                      <div key={item.id} className="flex justify-between text-sm py-2 border-b border-secondary-100">
+                      <div key={item.id} className="flex justify-between text-sm py-2 border-b border-secondary-100 dark:border-secondary-700">
                         <div>
                           <p className="font-medium text-text-primary">{item.productName}</p>
                           <p className="text-text-secondary">Qty: {item.quantity}</p>
@@ -308,7 +308,7 @@ const OrderManagement = () => {
                     {selectedOrder.discount > 0 && (
                       <div className="flex justify-between">
                         <span className="text-text-secondary">Discount:</span>
-                        <span className="font-medium text-accent-600">-{formatCurrency(selectedOrder.discount)}</span>
+                        <span className="font-medium text-accent-600 dark:text-accent-400">-{formatCurrency(selectedOrder.discount)}</span>
                       </div>
                     )}
                     <div className="flex justify-between">
@@ -321,10 +321,10 @@ const OrderManagement = () => {
                       <span className="text-text-secondary">Tax:</span>
                       <span className="font-medium text-text-primary">{formatCurrency(selectedOrder.tax)}</span>
                     </div>
-                    <hr className="border-secondary-200" />
+                    <hr className="border-secondary-200 dark:border-secondary-700" />
                     <div className="flex justify-between font-bold">
                       <span className="text-text-primary">Total:</span>
-                      <span className="text-primary-700">{formatCurrency(selectedOrder.total)}</span>
+                      <span className="text-primary-600 dark:text-primary-400">{formatCurrency(selectedOrder.total)}</span>
                     </div>
                   </div>
                 </div>
@@ -338,7 +338,7 @@ const OrderManagement = () => {
                         <button
                           key={status}
                           onClick={() => handleStatusUpdate(selectedOrder.id, status)}
-                          className="px-3 py-1 bg-primary-700 text-white text-sm rounded-lg hover:bg-primary-800"
+                          className="px-3 py-1 bg-primary-600 text-white text-sm rounded-lg hover:bg-primary-700 dark:bg-primary-500 dark:hover:bg-primary-400"
                         >
                           {status.replace('_', ' ')}
                         </button>

@@ -38,6 +38,7 @@ public class SecurityConfig {
                     "/api/auth/login",
                     "/api/auth/forgot-password",
                     "/api/auth/reset-password",
+                    "/api/auth/verify-email",
                     "/api/auth/refresh-token",
                     "/api/products/**",
                     "/api/categories/**",
@@ -59,9 +60,15 @@ public class SecurityConfig {
                     response.getWriter().write("{\"success\":false,\"message\":\"Authentication required\",\"timestamp\":\"" + java.time.LocalDateTime.now() + "\"}");
                 })
                 .accessDeniedHandler((request, response, accessDeniedException) -> {
-                    response.setStatus(403);
+                    var authentication = org.springframework.security.core.context.SecurityContextHolder
+                            .getContext().getAuthentication();
+                    boolean unauthenticated = authentication == null || !authentication.isAuthenticated()
+                            || authentication instanceof org.springframework.security.authentication.AnonymousAuthenticationToken;
+                    response.setStatus(unauthenticated ? 401 : 403);
                     response.setContentType("application/json");
-                    response.getWriter().write("{\"success\":false,\"message\":\"Access denied\",\"timestamp\":\"" + java.time.LocalDateTime.now() + "\"}");
+                    response.getWriter().write("{\"success\":false,\"message\":\""
+                            + (unauthenticated ? "Authentication required" : "Access denied")
+                            + "\",\"timestamp\":\"" + java.time.LocalDateTime.now() + "\"}");
                 })
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

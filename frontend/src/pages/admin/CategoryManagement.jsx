@@ -99,7 +99,7 @@ const CategoryManagement = () => {
   if (loading && categories.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -144,7 +144,7 @@ const CategoryManagement = () => {
             placeholder="Search categories..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           />
         </div>
       </div>
@@ -153,7 +153,7 @@ const CategoryManagement = () => {
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[700px]">
-            <thead className="bg-secondary-50">
+            <thead className="bg-secondary-50 dark:bg-secondary-800">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Image</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Name</th>
@@ -164,7 +164,7 @@ const CategoryManagement = () => {
                 <th className="px-4 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-surface divide-y divide-secondary-200">
+            <tbody className="bg-surface divide-y divide-secondary-200 dark:divide-secondary-700">
               {categories.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-8 text-center text-text-secondary">
@@ -173,7 +173,7 @@ const CategoryManagement = () => {
                 </tr>
               ) : (
                 categories.map((category) => (
-                  <tr key={category.id} className="hover:bg-secondary-50">
+                  <tr key={category.id} className="hover:bg-secondary-50 dark:hover:bg-secondary-800">
                     <td className="px-4 py-3 whitespace-nowrap">
                       {category.imageUrl ? (
                         <img
@@ -182,7 +182,7 @@ const CategoryManagement = () => {
                           className="w-10 h-10 object-cover rounded-lg"
                         />
                       ) : (
-                        <div className="w-10 h-10 bg-secondary-200 rounded-lg flex items-center justify-center">
+                        <div className="w-10 h-10 bg-secondary-200 dark:bg-secondary-700 rounded-lg flex items-center justify-center">
                           <span className="text-xs text-text-secondary">No Image</span>
                         </div>
                       )}
@@ -190,7 +190,7 @@ const CategoryManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap">
                       <div className="text-sm font-medium text-text-primary">{category.name}</div>
                       {category.featured && (
-                        <span className="text-xs text-accent-600">Featured</span>
+                        <span className="text-xs text-accent-600 dark:text-accent-400">Featured</span>
                       )}
                     </td>
                     <td className="px-4 py-3">
@@ -206,8 +206,8 @@ const CategoryManagement = () => {
                         onClick={() => handleToggleStatus(category)}
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           category.status === 'ACTIVE'
-                            ? 'bg-accent-100 text-accent-800'
-                            : 'bg-secondary-100 text-text-secondary'
+                            ? 'bg-accent-100 dark:bg-accent-900 text-accent-800 dark:text-accent-200'
+                            : 'bg-secondary-100 dark:bg-secondary-800 text-text-secondary'
                         }`}
                       >
                         {category.status === 'ACTIVE' ? (
@@ -229,7 +229,7 @@ const CategoryManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
                       <button
                         onClick={() => handleEdit(category)}
-                        className="text-primary-700 hover:text-primary-800 mr-3"
+                        className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 mr-3"
                       >
                         <Edit className="h-4 w-4" />
                       </button>
@@ -267,7 +267,7 @@ const CategoryManagement = () => {
                   value={formData.name}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                 />
               </div>
 
@@ -280,7 +280,7 @@ const CategoryManagement = () => {
                   value={formData.description}
                   onChange={handleInputChange}
                   rows={3}
-                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                 />
               </div>
 
@@ -293,7 +293,7 @@ const CategoryManagement = () => {
                   name="imageUrl"
                   value={formData.imageUrl}
                   onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                 />
                 {formData.imageUrl && (
                   <div className="mt-2">
@@ -316,7 +316,7 @@ const CategoryManagement = () => {
                     value={formData.status}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   >
                     <option value="ACTIVE">Active</option>
                     <option value="INACTIVE">Inactive</option>
@@ -332,7 +332,7 @@ const CategoryManagement = () => {
                     name="sortOrder"
                     value={formData.sortOrder}
                     onChange={handleInputChange}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 </div>
               </div>

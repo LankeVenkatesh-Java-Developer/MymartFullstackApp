@@ -154,8 +154,8 @@ const AdminSettings = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`w-full flex items-center px-4 py-3 rounded-lg transition-colors ${
                       activeTab === tab.id
-                        ? 'bg-primary-700 text-white'
-                        : 'text-text-secondary hover:bg-secondary-50'
+                        ? 'bg-primary-600 text-white dark:bg-primary-500'
+                        : 'text-text-secondary hover:bg-secondary-50 dark:hover:bg-secondary-800'
                     }`}
                   >
                     <Icon className="h-5 w-5 mr-3" />
@@ -186,7 +186,7 @@ const AdminSettings = () => {
                         name="firstName"
                         value={profileData.firstName}
                         onChange={handleProfileChange}
-                        className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                       />
                     </div>
                   </div>
@@ -201,7 +201,7 @@ const AdminSettings = () => {
                         name="lastName"
                         value={profileData.lastName}
                         onChange={handleProfileChange}
-                        className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                        className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                       />
                     </div>
                   </div>
@@ -433,7 +433,7 @@ const AdminSettings = () => {
             <div className="card p-6">
               <h2 className="text-xl font-bold text-text-primary mb-6">Security Settings</h2>
               <div className="space-y-6">
-                <div className="p-4 bg-secondary-50 rounded-lg">
+                <div className="p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                   <h3 className="font-semibold text-text-primary mb-2">Two-Factor Authentication</h3>
                   <p className="text-sm text-text-secondary mb-4">
                     Add an extra layer of security to your account by enabling two-factor authentication.
@@ -446,7 +446,7 @@ const AdminSettings = () => {
                   </button>
                 </div>
 
-                <div className="p-4 bg-secondary-50 rounded-lg">
+                <div className="p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                   <h3 className="font-semibold text-text-primary mb-2">Login Activity</h3>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
@@ -464,7 +464,7 @@ const AdminSettings = () => {
                   </div>
                 </div>
 
-                <div className="p-4 bg-error/10 border border-error rounded-lg">
+                <div className="p-4 bg-error/10 dark:bg-error/20 border border-error rounded-lg">
                   <h3 className="font-semibold text-error mb-2">Danger Zone</h3>
                   <p className="text-sm text-text-secondary mb-4">
                     Once you delete your account, there is no going back. Please be certain.

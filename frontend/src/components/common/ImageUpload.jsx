@@ -28,7 +28,7 @@ const ImageUpload = ({ value, onChange, multiple = false, className = '' }) => {
           <img
             src={preview}
             alt="Preview"
-            className="w-32 h-32 object-cover rounded-lg border border-secondary-200"
+            className="w-32 h-32 object-cover rounded-lg border border-secondary-200 dark:border-secondary-700"
           />
           <button
             onClick={handleRemove}
@@ -38,7 +38,7 @@ const ImageUpload = ({ value, onChange, multiple = false, className = '' }) => {
           </button>
         </div>
       ) : (
-        <label className="flex flex-col items-center justify-center w-32 h-32 border-2 border-dashed border-secondary-300 rounded-lg cursor-pointer hover:border-primary-500 transition-colors">
+        <label className="flex flex-col items-center justify-center w-32 h-32 border-2 border-dashed border-secondary-300 dark:border-secondary-600 rounded-lg cursor-pointer hover:border-primary-500 dark:hover:border-primary-400 transition-colors">
           <Upload className="h-8 w-8 text-text-secondary mb-2" />
           <span className="text-sm text-text-secondary">Upload Image</span>
           <input

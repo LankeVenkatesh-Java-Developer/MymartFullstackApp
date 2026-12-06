@@ -1,5 +1,6 @@
 package com.mymart.user.repository;
 
+import com.mymart.user.entity.Role;
 import com.mymart.user.entity.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -20,6 +21,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByEmail(String email);
 
     boolean existsByMobile(String mobile);
+
+    java.util.List<User> findByRole(Role role);
 
     @Query("SELECT u FROM User u WHERE "
             + "(:search IS NULL OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')) "

@@ -53,6 +53,20 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Password reset successfully"));
     }
 
+    @GetMapping("/verify-email")
+    @Operation(summary = "Verify email address using a verification token")
+    public ResponseEntity<ApiResponse<Void>> verifyEmail(@RequestParam String token) {
+        authService.verifyEmail(token);
+        return ResponseEntity.ok(ApiResponse.success("Email verified successfully"));
+    }
+
+    @PostMapping("/resend-verification")
+    @Operation(summary = "Resend the email verification link (authenticated)")
+    public ResponseEntity<ApiResponse<Void>> resendVerificationEmail() {
+        authService.resendVerificationEmail();
+        return ResponseEntity.ok(ApiResponse.success("Verification email sent"));
+    }
+
     @PostMapping("/refresh-token")
     @Operation(summary = "Rotate refresh token and issue a new access token")
     public ResponseEntity<ApiResponse<AuthResponse>> refreshToken(@Valid @RequestBody RefreshTokenRequest request) {

@@ -23,7 +23,7 @@ const PriceDisplay = ({ price, originalPrice, size = 'md', showDiscount = true, 
         )}
       </div>
       {showDiscount && discount > 0 && (
-        <span className="text-accent-600 text-sm font-medium">
+        <span className="text-accent-600 dark:text-accent-400 text-sm font-medium">
           {discount}% off
         </span>
       )}

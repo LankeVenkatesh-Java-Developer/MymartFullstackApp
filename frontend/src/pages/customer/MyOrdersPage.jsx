@@ -10,14 +10,14 @@ const orderStatuses = ['CREATED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR
 
 const getOrderStatusColor = (status) => {
   const colors = {
-    CREATED: 'bg-blue-100 text-blue-800',
-    CONFIRMED: 'bg-indigo-100 text-indigo-800',
-    PROCESSING: 'bg-yellow-100 text-yellow-800',
-    SHIPPED: 'bg-purple-100 text-purple-800',
-    OUT_FOR_DELIVERY: 'bg-orange-100 text-orange-800',
-    DELIVERED: 'bg-green-100 text-green-800',
-    CANCELLED: 'bg-red-100 text-red-800',
-    RETURNED: 'bg-gray-100 text-gray-800',
+    CREATED: 'bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200',
+    CONFIRMED: 'bg-indigo-100 dark:bg-indigo-900 text-indigo-800 dark:text-indigo-200',
+    PROCESSING: 'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200',
+    SHIPPED: 'bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200',
+    OUT_FOR_DELIVERY: 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200',
+    DELIVERED: 'bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200',
+    CANCELLED: 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200',
+    RETURNED: 'bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200',
   }
   return colors[status] || 'bg-secondary-100 text-text-secondary'
 }
@@ -76,13 +76,13 @@ const MyOrdersPage = () => {
               placeholder="Search orders..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
             />
           </div>
           <select
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
-            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Statuses</option>
             {orderStatuses.map((status) => (
@@ -97,7 +97,7 @@ const MyOrdersPage = () => {
       {/* Orders List */}
       {loading ? (
         <div className="flex items-center justify-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
         </div>
       ) : error ? (
         <div className="text-center py-12">
@@ -106,7 +106,7 @@ const MyOrdersPage = () => {
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="text-center py-12">
-          <Package className="h-24 w-24 text-secondary-300 mx-auto mb-4" />
+          <Package className="h-24 w-24 text-secondary-300 dark:text-secondary-600 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-text-primary mb-2">No orders found</h2>
           <p className="text-text-secondary mb-6">
             {searchTerm || statusFilter ? 'Try adjusting your filters' : 'Start shopping to see your orders here'}
@@ -155,11 +155,11 @@ const MyOrdersPage = () => {
                 </div>
 
                 {/* Order Items Preview */}
-                <div className="mt-4 pt-4 border-t border-secondary-200">
+                <div className="mt-4 pt-4 border-t border-secondary-200 dark:border-secondary-700">
                   <div className="flex items-center space-x-4 overflow-x-auto">
                     {order.items.slice(0, 3).map((item) => (
                       <div key={item.productId} className="flex-shrink-0">
-                        <div className="w-16 h-16 bg-secondary-100 rounded-lg flex items-center justify-center">
+                        <div className="w-16 h-16 bg-secondary-100 dark:bg-secondary-800 rounded-lg flex items-center justify-center">
                           <span className="text-xs text-text-secondary text-center px-2">
                             {(item.productName || '').substring(0, 10)}...
                           </span>
@@ -167,7 +167,7 @@ const MyOrdersPage = () => {
                       </div>
                     ))}
                     {order.items.length > 3 && (
-                      <div className="flex-shrink-0 w-16 h-16 bg-secondary-100 rounded-lg flex items-center justify-center">
+                      <div className="flex-shrink-0 w-16 h-16 bg-secondary-100 dark:bg-secondary-800 rounded-lg flex items-center justify-center">
                         <span className="text-sm text-text-secondary">
                           +{order.items.length - 3} more
                         </span>
@@ -185,7 +185,7 @@ const MyOrdersPage = () => {
               <button
                 onClick={() => setPage(p => Math.max(1, p - 1))}
                 disabled={page === 1}
-                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -195,7 +195,7 @@ const MyOrdersPage = () => {
               <button
                 onClick={() => setPage(p => Math.min(pagination.totalPages, p + 1))}
                 disabled={page === pagination.totalPages}
-                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:border-secondary-600 dark:hover:bg-secondary-800"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

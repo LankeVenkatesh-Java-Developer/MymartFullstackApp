@@ -15,7 +15,7 @@ const Footer = () => {
   }
 
   return (
-    <footer className="bg-secondary-900 text-white mt-auto">
+    <footer className="bg-secondary-900 text-white mt-auto dark:bg-secondary-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {/* Brand */}
@@ -103,12 +103,12 @@ const Footer = () => {
                 placeholder="Enter your email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-l-lg text-text-primary focus:outline-none"
+                className="flex-1 px-3 py-2 rounded-l-lg text-text-primary focus:outline-none dark:bg-secondary-800 dark:text-text-primary"
                 required
               />
               <button
                 type="submit"
-                className="bg-accent-600 hover:bg-accent-700 px-4 py-2 rounded-r-lg font-medium transition-colors"
+                className="bg-accent-600 hover:bg-accent-700 px-4 py-2 rounded-r-lg font-medium transition-colors dark:bg-accent-500 dark:hover:bg-accent-600"
               >
                 Subscribe
               </button>

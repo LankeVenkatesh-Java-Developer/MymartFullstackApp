@@ -43,14 +43,14 @@ const Pagination = ({ currentPage, totalPages, onPageChange, className = '' }) =
       <button
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
-        className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+        className="p-2 rounded-lg border border-secondary-300 dark:border-secondary-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:hover:bg-secondary-800"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
       
       {getPageNumbers().map((page, index) => (
         page === '...' ? (
-          <span key={index} className="px-3 py-2 text-text-secondary">
+          <span key={index} className="px-3 py-2 text-text-secondary dark:text-text-secondary">
             ...
           </span>
         ) : (
@@ -59,8 +59,8 @@ const Pagination = ({ currentPage, totalPages, onPageChange, className = '' }) =
             onClick={() => onPageChange(page)}
             className={`px-4 py-2 rounded-lg ${
               currentPage === page
-                ? 'bg-primary-700 text-white'
-                : 'border border-secondary-300 hover:bg-secondary-50'
+                ? 'bg-primary-600 text-white dark:bg-primary-500'
+                : 'border border-secondary-300 dark:border-secondary-600 hover:bg-secondary-50 dark:hover:bg-secondary-800'
             }`}
           >
             {page}
@@ -71,7 +71,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange, className = '' }) =
       <button
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
-        className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50"
+        className="p-2 rounded-lg border border-secondary-300 dark:border-secondary-600 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-secondary-50 dark:hover:bg-secondary-800"
       >
         <ChevronRight className="h-5 w-5" />
       </button>

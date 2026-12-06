@@ -78,6 +78,8 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("UPDATE Product p SET p.stockQuantity = p.stockQuantity + :quantity WHERE p.id = :productId")
     int incrementStock(@Param("productId") Long productId, @Param("quantity") int quantity);
 
+    long countByCategory_Id(Long categoryId);
+
     long countByStatus(String status);
 
     @Query("SELECT p FROM Product p WHERE p.status = 'ACTIVE' AND p.stockQuantity <= :threshold ORDER BY p.stockQuantity ASC")

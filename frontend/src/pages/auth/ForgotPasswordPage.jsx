@@ -37,7 +37,7 @@ const ForgotPasswordPage = () => {
   if (isSubmitted) {
     return (
       <div className="text-center">
-        <CheckCircle className="h-16 w-16 text-accent-600 mx-auto mb-4" />
+        <CheckCircle className="h-16 w-16 text-accent-600 dark:text-accent-400 mx-auto mb-4" />
         <h2 className="text-2xl font-bold text-text-primary mb-4">Check Your Email</h2>
         <p className="text-text-secondary mb-6">
           We've sent a password reset link to <strong>{email}</strong>
@@ -60,7 +60,7 @@ const ForgotPasswordPage = () => {
       </p>
 
       {error && (
-        <div className="bg-error/10 border border-error text-error px-4 py-3 rounded-lg mb-4">
+        <div className="bg-error/10 border border-error text-error px-4 py-3 rounded-lg mb-4 dark:bg-error/20">
           {error}
         </div>
       )}
@@ -75,7 +75,7 @@ const ForgotPasswordPage = () => {
             <input
               type="email"
               {...register('email')}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Enter your email"
             />
           </div>
@@ -96,7 +96,7 @@ const ForgotPasswordPage = () => {
       <div className="mt-6 text-center">
         <Link
           to="/auth/login"
-          className="inline-flex items-center text-primary-700 hover:text-primary-800 font-medium"
+          className="inline-flex items-center text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium"
         >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Back to Login

@@ -3,7 +3,7 @@ import { Shield, Home, ArrowLeft } from 'lucide-react'
 
 const UnauthorizedPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-secondary-50">
+    <div className="min-h-screen flex items-center justify-center bg-secondary-50 dark:bg-secondary-900">
       <div className="text-center px-4">
         <Shield className="h-24 w-24 text-error mx-auto mb-6" />
         <h1 className="text-3xl font-bold text-text-primary mb-4">Access Denied</h1>

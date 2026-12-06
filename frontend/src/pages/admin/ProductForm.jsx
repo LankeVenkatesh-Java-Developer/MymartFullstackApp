@@ -191,7 +191,7 @@ const ProductForm = () => {
                     value={formData.name}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 </div>
 
@@ -205,7 +205,7 @@ const ProductForm = () => {
                     onChange={handleInputChange}
                     required
                     rows={4}
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 </div>
 
@@ -220,7 +220,7 @@ const ProductForm = () => {
                       value={formData.sku}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                     />
                   </div>
                   <div>
@@ -233,7 +233,7 @@ const ProductForm = () => {
                       value={formData.brand}
                       onChange={handleInputChange}
                       required
-                      className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                     />
                   </div>
                 </div>
@@ -247,7 +247,7 @@ const ProductForm = () => {
                     value={formData.categoryId}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   >
                     <option value="">Select Category</option>
                     {categories.map((category) => (
@@ -276,7 +276,7 @@ const ProductForm = () => {
                     required
                     min="0"
                     step="0.01"
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 </div>
                 <div>
@@ -290,7 +290,7 @@ const ProductForm = () => {
                     onChange={handleInputChange}
                     min="0"
                     step="0.01"
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 </div>
                 <div>
@@ -304,12 +304,12 @@ const ProductForm = () => {
                     onChange={handleInputChange}
                     required
                     min="0"
-                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                 </div>
               </div>
               {formData.price && formData.originalPrice && (
-                <div className="mt-4 p-3 bg-secondary-50 rounded-lg">
+                <div className="mt-4 p-3 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                   <p className="text-sm text-text-secondary">
                     Discount: {Math.round(((parseFloat(formData.originalPrice) - parseFloat(formData.price)) / parseFloat(formData.originalPrice)) * 100)}%
                   </p>
@@ -328,7 +328,7 @@ const ProductForm = () => {
                     value={specifications.key}
                     onChange={handleSpecificationChange}
                     placeholder="Specification name"
-                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                   <input
                     type="text"
@@ -336,7 +336,7 @@ const ProductForm = () => {
                     value={specifications.value}
                     onChange={handleSpecificationChange}
                     placeholder="Specification value"
-                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                   <button
                     type="button"
@@ -350,7 +350,7 @@ const ProductForm = () => {
                 {Object.keys(formData.specifications).length > 0 && (
                   <div className="space-y-2">
                     {Object.entries(formData.specifications).map(([key, value]) => (
-                      <div key={key} className="flex items-center justify-between p-3 bg-secondary-50 rounded-lg">
+                      <div key={key} className="flex items-center justify-between p-3 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                         <div>
                           <span className="font-medium text-text-primary">{key}:</span>
                           <span className="ml-2 text-text-secondary">{value}</span>
@@ -382,7 +382,7 @@ const ProductForm = () => {
                     value={imageUrl}
                     onChange={(e) => setImageUrl(e.target.value)}
                     placeholder="Image URL"
-                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
                   <button
                     type="button"
@@ -423,7 +423,7 @@ const ProductForm = () => {
                 name="status"
                 value={formData.status}
                 onChange={handleInputChange}
-                className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               >
                 <option value="ACTIVE">Active</option>
                 <option value="INACTIVE">Inactive</option>

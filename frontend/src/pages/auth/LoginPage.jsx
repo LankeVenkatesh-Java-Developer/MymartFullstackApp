@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -7,13 +7,20 @@ import { loginSchema } from '../../utils/validators'
 import { loginStart, loginSuccess, loginFailure } from '../../store/slices/authSlice'
 import { authService } from '../../services/api/authService'
 import { mapUser, unwrap } from '../../utils/apiMappers'
-import { Eye, EyeOff, Mail, Lock } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock, ArrowLeft } from 'lucide-react'
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
   const { loading, error } = useSelector(state => state.auth)
+
+  const fromState = location.state?.from
+  const rawRedirect = typeof fromState === 'string'
+    ? fromState
+    : fromState ? `${fromState.pathname || '/'}${fromState.search || ''}` : null
+  const redirectTo = rawRedirect && !rawRedirect.startsWith('/auth') ? rawRedirect : '/'
 
   const {
     register,
@@ -35,18 +42,34 @@ const LoginPage = () => {
         refreshToken: payload.refreshToken,
       }))
       const role = payload.user?.role
-      navigate(role === 'ADMIN' ? '/admin' : '/')
+      navigate(role === 'ADMIN' ? '/admin' : redirectTo)
     } catch (err) {
       dispatch(loginFailure(err.apiMessage || err.message || 'Login failed'))
     }
   }
 
+  const handleBack = () => {
+    if (location.key !== 'default') {
+      navigate(-1)
+    } else {
+      navigate('/')
+    }
+  }
+
   return (
     <div>
+      <button
+        type="button"
+        onClick={handleBack}
+        className="flex items-center text-sm text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-4 -ml-1 px-1 py-1"
+      >
+        <ArrowLeft className="h-4 w-4 mr-1" />
+        Back to Home
+      </button>
       <h2 className="text-2xl font-bold text-text-primary mb-6 text-center">Welcome Back</h2>
       
       {error && (
-        <div className="bg-error/10 border border-error text-error px-4 py-3 rounded-lg mb-4">
+        <div className="bg-error/10 border border-error text-error px-4 py-3 rounded-lg mb-4 dark:bg-error/20">
           {error}
         </div>
       )}
@@ -61,7 +84,7 @@ const LoginPage = () => {
             <input
               type="text"
               {...register('email')}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Enter your email or mobile"
             />
           </div>
@@ -79,7 +102,7 @@ const LoginPage = () => {
             <input
               type={showPassword ? 'text' : 'password'}
               {...register('password')}
-              className="w-full pl-10 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Enter your password"
             />
             <button
@@ -104,7 +127,7 @@ const LoginPage = () => {
             />
             <span className="text-sm text-text-secondary">Remember me</span>
           </label>
-          <Link to="/auth/forgot-password" className="text-sm text-primary-700 hover:text-primary-800">
+          <Link to="/auth/forgot-password" className="text-sm text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
             Forgot password?
           </Link>
         </div>
@@ -121,14 +144,14 @@ const LoginPage = () => {
       <div className="mt-6 text-center">
         <p className="text-text-secondary">
           Don't have an account?{' '}
-          <Link to="/auth/register" className="text-primary-700 hover:text-primary-800 font-medium">
+          <Link to="/auth/register" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium">
             Sign up
           </Link>
         </p>
       </div>
 
       {/* Demo Credentials */}
-      <div className="mt-6 p-4 bg-secondary-50 rounded-lg">
+      <div className="mt-6 p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
         <p className="text-sm text-text-secondary mb-2 font-medium">Demo Credentials:</p>
         <p className="text-sm text-text-secondary">Customer: john.doe@example.com / password123</p>
         <p className="text-sm text-text-secondary">Admin: admin@mymart.com / password123</p>

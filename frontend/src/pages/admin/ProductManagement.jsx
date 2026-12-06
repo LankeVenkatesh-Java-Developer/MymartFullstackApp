@@ -74,7 +74,7 @@ const ProductManagement = () => {
   if (loading && products.length === 0) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
       </div>
     )
   }
@@ -113,13 +113,13 @@ const ProductManagement = () => {
               placeholder="Search products..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
             />
           </div>
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Categories</option>
             {categories.map((category) => (
@@ -131,7 +131,7 @@ const ProductManagement = () => {
           <select
             value={stockFilter}
             onChange={(e) => setStockFilter(e.target.value)}
-            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Stock Status</option>
             <option value="in_stock">In Stock</option>
@@ -145,7 +145,7 @@ const ProductManagement = () => {
       <div className="card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[800px]">
-            <thead className="bg-secondary-50">
+            <thead className="bg-secondary-50 dark:bg-secondary-800">
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Product</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">SKU</th>
@@ -156,7 +156,7 @@ const ProductManagement = () => {
                 <th className="px-4 py-3 text-right text-xs font-medium text-text-secondary uppercase tracking-wider">Actions</th>
               </tr>
             </thead>
-            <tbody className="bg-surface divide-y divide-secondary-200">
+            <tbody className="bg-surface divide-y divide-secondary-200 dark:divide-secondary-700">
               {filteredProducts.length === 0 ? (
                 <tr>
                   <td colSpan="7" className="px-4 py-8 text-center text-text-secondary">
@@ -165,7 +165,7 @@ const ProductManagement = () => {
                 </tr>
               ) : (
                 filteredProducts.map((product) => (
-                  <tr key={product.id} className="hover:bg-secondary-50">
+                  <tr key={product.id} className="hover:bg-secondary-50 dark:hover:bg-secondary-800">
                     <td className="px-4 py-3">
                       <div className="flex items-center">
                         {product.images && product.images.length > 0 ? (
@@ -175,7 +175,7 @@ const ProductManagement = () => {
                             className="w-10 h-10 object-cover rounded-lg mr-3"
                           />
                         ) : (
-                          <div className="w-10 h-10 bg-secondary-200 rounded-lg mr-3 flex items-center justify-center">
+                          <div className="w-10 h-10 bg-secondary-200 dark:bg-secondary-700 rounded-lg mr-3 flex items-center justify-center">
                             <span className="text-xs text-text-secondary">No Image</span>
                           </div>
                         )}
@@ -204,7 +204,7 @@ const ProductManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className={`text-sm font-medium ${
                         product.stockQuantity === 0 ? 'text-error' :
-                        product.stockQuantity < 10 ? 'text-yellow-600' : 'text-accent-600'
+                        product.stockQuantity < 10 ? 'text-yellow-600 dark:text-yellow-400' : 'text-accent-600 dark:text-accent-400'
                       }`}>
                         {product.stockQuantity}
                       </span>
@@ -214,8 +214,8 @@ const ProductManagement = () => {
                         onClick={() => handleToggleStatus(product)}
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                           product.status === 'ACTIVE'
-                            ? 'bg-accent-100 text-accent-800'
-                            : 'bg-secondary-100 text-text-secondary'
+                            ? 'bg-accent-100 dark:bg-accent-900 text-accent-800 dark:text-accent-200'
+                            : 'bg-secondary-100 dark:bg-secondary-800 text-text-secondary'
                         }`}
                       >
                         {product.status === 'ACTIVE' ? (
@@ -234,7 +234,7 @@ const ProductManagement = () => {
                     <td className="px-4 py-3 whitespace-nowrap text-right text-sm font-medium">
                       <Link
                         to={`/admin/products/${product.id}/edit`}
-                        className="text-primary-700 hover:text-primary-800 mr-3"
+                        className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 mr-3"
                       >
                         <Edit className="h-4 w-4" />
                       </Link>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useForm } from 'react-hook-form'
 import { yupResolver } from '@hookform/resolvers/yup'
@@ -7,14 +7,21 @@ import { registerSchema } from '../../utils/validators'
 import { registerStart, registerSuccess, registerFailure } from '../../store/slices/authSlice'
 import { authService } from '../../services/api/authService'
 import { mapUser, unwrap } from '../../utils/apiMappers'
-import { Eye, EyeOff, User, Mail, Phone, Lock } from 'lucide-react'
+import { Eye, EyeOff, User, Mail, Phone, Lock, ArrowLeft } from 'lucide-react'
 
 const RegisterPage = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
   const { loading, error } = useSelector(state => state.auth)
+
+  const fromState = location.state?.from
+  const rawRedirect = typeof fromState === 'string'
+    ? fromState
+    : fromState ? `${fromState.pathname || '/'}${fromState.search || ''}` : null
+  const redirectTo = rawRedirect && !rawRedirect.startsWith('/auth') ? rawRedirect : '/'
 
   const {
     register,
@@ -42,18 +49,34 @@ const RegisterPage = () => {
         token,
         refreshToken: payload.refreshToken,
       }))
-      navigate('/')
+      navigate(redirectTo)
     } catch (err) {
       dispatch(registerFailure(err.apiMessage || err.message || 'Registration failed'))
     }
   }
 
+  const handleBack = () => {
+    if (location.key !== 'default') {
+      navigate(-1)
+    } else {
+      navigate('/')
+    }
+  }
+
   return (
     <div>
+      <button
+        type="button"
+        onClick={handleBack}
+        className="flex items-center text-sm text-text-secondary hover:text-primary-600 dark:hover:text-primary-400 transition-colors mb-4 -ml-1 px-1 py-1"
+      >
+        <ArrowLeft className="h-4 w-4 mr-1" />
+        Back to Home
+      </button>
       <h2 className="text-2xl font-bold text-text-primary mb-6 text-center">Create Account</h2>
       
       {error && (
-        <div className="bg-error/10 border border-error text-error px-4 py-3 rounded-lg mb-4">
+        <div className="bg-error/10 border border-error text-error px-4 py-3 rounded-lg mb-4 dark:bg-error/20">
           {error}
         </div>
       )}
@@ -69,7 +92,7 @@ const RegisterPage = () => {
               <input
                 type="text"
                 {...register('firstName')}
-                className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                 placeholder="First name"
               />
             </div>
@@ -87,7 +110,7 @@ const RegisterPage = () => {
               <input
                 type="text"
                 {...register('lastName')}
-                className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+                className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                 placeholder="Last name"
               />
             </div>
@@ -106,7 +129,7 @@ const RegisterPage = () => {
             <input
               type="email"
               {...register('email')}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Enter your email"
             />
           </div>
@@ -124,7 +147,7 @@ const RegisterPage = () => {
             <input
               type="tel"
               {...register('mobile')}
-              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Enter your mobile number"
             />
           </div>
@@ -142,7 +165,7 @@ const RegisterPage = () => {
             <input
               type={showPassword ? 'text' : 'password'}
               {...register('password')}
-              className="w-full pl-10 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Create a password"
             />
             <button
@@ -167,7 +190,7 @@ const RegisterPage = () => {
             <input
               type={showConfirmPassword ? 'text' : 'password'}
               {...register('confirmPassword')}
-              className="w-full pl-10 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+              className="w-full pl-10 pr-12 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
               placeholder="Confirm your password"
             />
             <button
@@ -192,11 +215,11 @@ const RegisterPage = () => {
             />
             <span className="text-sm text-text-secondary">
               I agree to the{' '}
-              <Link to="/terms" className="text-primary-700 hover:text-primary-800">
+              <Link to="/terms" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
                 Terms and Conditions
               </Link>{' '}
               and{' '}
-              <Link to="/privacy" className="text-primary-700 hover:text-primary-800">
+              <Link to="/privacy" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
                 Privacy Policy
               </Link>
             </span>
@@ -218,7 +241,7 @@ const RegisterPage = () => {
       <div className="mt-6 text-center">
         <p className="text-text-secondary">
           Already have an account?{' '}
-          <Link to="/auth/login" className="text-primary-700 hover:text-primary-800 font-medium">
+          <Link to="/auth/login" className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300 font-medium">
             Sign in
           </Link>
         </p>
