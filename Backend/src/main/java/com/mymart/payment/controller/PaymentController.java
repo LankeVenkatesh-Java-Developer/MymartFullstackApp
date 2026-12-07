@@ -22,7 +22,7 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-    @PostMapping({"/create", "/initiate"})
+    @PostMapping({"/create", "/create-order", "/initiate"})
     @Operation(summary = "Create a payment order for an existing order")
     public ResponseEntity<ApiResponse<InitiatePaymentResponse>> createPayment(
             @Valid @RequestBody CreatePaymentRequest request) {
@@ -66,6 +66,18 @@ public class PaymentController {
     @Operation(summary = "List available payment methods")
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getPaymentMethods() {
         return ResponseEntity.ok(ApiResponse.success(paymentService.getPaymentMethods()));
+    }
+
+    @GetMapping("/gateway-config")
+    @Operation(summary = "Get public payment gateway configuration for checkout")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getGatewayConfig() {
+        return ResponseEntity.ok(ApiResponse.success(paymentService.getGatewayConfig()));
+    }
+
+    @GetMapping("/my-transactions")
+    @Operation(summary = "List the current customer's payment transactions")
+    public ResponseEntity<ApiResponse<List<PaymentResponse>>> getMyTransactions() {
+        return ResponseEntity.ok(ApiResponse.success(paymentService.getMyTransactions()));
     }
 
     @PostMapping("/webhook/stripe")

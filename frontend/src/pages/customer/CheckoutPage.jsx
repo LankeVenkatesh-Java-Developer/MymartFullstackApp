@@ -10,6 +10,7 @@ import { paymentService } from '../../services/api/paymentService'
 import { mapCart, mapAddress, mapOrder, unwrap } from '../../utils/apiMappers'
 import { formatCurrency } from '../../utils/formatters'
 import PaymentMethodSelector from '../../components/common/PaymentMethodSelector'
+import { openRazorpayCheckout } from '../../utils/razorpay'
 import { toast } from 'react-toastify'
 
 const CheckoutPage = () => {
@@ -22,6 +23,7 @@ const CheckoutPage = () => {
   const [addresses, setAddresses] = useState([])
   const [selectedAddress, setSelectedAddress] = useState(null)
   const [paymentMethod, setPaymentMethod] = useState(null)
+  const [gatewayConfig, setGatewayConfig] = useState(null)
   const [isProcessing, setIsProcessing] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -38,9 +40,10 @@ const CheckoutPage = () => {
       setLoading(true)
       setError(null)
       try {
-        const [cartRes, addrRes] = await Promise.all([
+        const [cartRes, addrRes, gwRes] = await Promise.all([
           cartService.getCart(),
           addressService.getAddresses(),
+          paymentService.getGatewayConfig().catch(() => null),
         ])
         const cartData = mapCart(unwrap(cartRes))
         setCart(cartData)
@@ -48,6 +51,7 @@ const CheckoutPage = () => {
           navigate('/cart')
           return
         }
+        if (gwRes) setGatewayConfig(unwrap(gwRes))
         const addrData = unwrap(addrRes)
         const list = (addrData?.addresses || addrData || []).map(mapAddress)
         setAddresses(list)
@@ -93,23 +97,60 @@ const CheckoutPage = () => {
       const orderRes = await orderService.createOrder(orderPayload)
       const order = mapOrder(unwrap(orderRes))
 
-      // Online payment: initiate + verify via sandbox gateway
-      if (paymentMethod !== 'CASH_ON_DELIVERY') {
-        try {
-          const payRes = await paymentService.initiatePayment({
-            orderId: order.id,
-            paymentMethod,
-          })
-          const pay = unwrap(payRes)
-          await paymentService.verifyPayment({
-            paymentId: pay.paymentId,
-            gatewayOrderId: pay.gatewayOrderId,
-            gatewayPaymentId: `sandbox_pay_${pay.paymentId}`,
-            signature: 'sandbox_success_signature',
-            paymentMethod,
-          })
-        } catch (payErr) {
-          toast.warning('Order placed but payment could not be completed. You can retry payment from your orders.')
+      const isCod = paymentMethod === 'COD' || paymentMethod === 'CASH_ON_DELIVERY'
+
+      if (!isCod) {
+        // Online payment via Razorpay checkout
+        const payRes = await paymentService.initiatePayment({
+          orderId: order.id,
+          paymentMethod,
+          gateway: 'RAZORPAY',
+        })
+        const pay = unwrap(payRes)
+
+        if (gatewayConfig?.razorpayEnabled && pay.keyId && pay.gatewayOrderId) {
+          try {
+            const rzpResponse = await openRazorpayCheckout({
+              keyId: pay.keyId,
+              orderId: pay.gatewayOrderId,
+              amount: order.total,
+              currency: pay.currency || gatewayConfig.currency || 'INR',
+              name: 'MyMart',
+              description: `Order ${order.orderNumber || order.displayId}`,
+              prefill: {
+                email: user?.email,
+                name: user ? `${user.firstName || ''} ${user.lastName || ''}`.trim() : undefined,
+                contact: selectedAddress?.mobile,
+              },
+            })
+            await paymentService.verifyPayment({
+              paymentId: pay.paymentId,
+              gatewayOrderId: rzpResponse.razorpay_order_id || pay.gatewayOrderId,
+              gatewayPaymentId: rzpResponse.razorpay_payment_id,
+              signature: rzpResponse.razorpay_signature,
+              paymentMethod,
+            })
+            toast.success('Payment successful!')
+          } catch (payErr) {
+            if (payErr.message === 'PAYMENT_DISMISSED') {
+              toast.info('Payment cancelled. You can complete payment later from your orders.')
+            } else {
+              toast.warning(payErr.apiMessage || 'Payment could not be completed. You can retry from your orders.')
+            }
+          }
+        } else {
+          // Sandbox/dev gateway fallback
+          try {
+            await paymentService.verifyPayment({
+              paymentId: pay.paymentId,
+              gatewayOrderId: pay.gatewayOrderId,
+              gatewayPaymentId: `sandbox_pay_${pay.paymentId}`,
+              signature: 'sandbox_success_signature',
+              paymentMethod,
+            })
+          } catch (payErr) {
+            toast.warning('Order placed but payment could not be completed. You can retry payment from your orders.')
+          }
         }
       }
 
@@ -287,6 +328,7 @@ const CheckoutPage = () => {
                 <PaymentMethodSelector
                   selectedMethod={paymentMethod}
                   onMethodChange={setPaymentMethod}
+                  methods={gatewayConfig?.methods}
                 />
               </div>
             )}
@@ -310,7 +352,9 @@ const CheckoutPage = () => {
                 <div className="mb-6 p-4 bg-secondary-50 dark:bg-secondary-800 rounded-lg">
                   <h3 className="font-semibold text-text-primary mb-2">Payment Method</h3>
                   <p className="text-sm text-text-secondary">
-                    {paymentMethod === 'CASH_ON_DELIVERY' ? 'Cash on Delivery' : paymentMethod?.replace('_', ' ')}
+                    {(paymentMethod === 'CASH_ON_DELIVERY' || paymentMethod === 'COD')
+                      ? 'Cash on Delivery'
+                      : paymentMethod?.replace(/_/g, ' ')}
                   </p>
                 </div>
 

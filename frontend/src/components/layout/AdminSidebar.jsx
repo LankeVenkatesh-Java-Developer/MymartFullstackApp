@@ -10,6 +10,8 @@ import {
   Bell,
   Settings,
   Mail,
+  CreditCard,
+  Wallet,
   LogOut,
   Menu,
   X
@@ -34,6 +36,8 @@ const AdminSidebar = () => {
     { path: '/admin/notifications', icon: Bell, label: 'Notifications' },
     { path: '/admin/settings', icon: Settings, label: 'Settings' },
     { path: '/admin/email', icon: Mail, label: 'Email Settings' },
+    { path: '/admin/payment-gateway', icon: Wallet, label: 'Payment Gateway' },
+    { path: '/admin/payments', icon: CreditCard, label: 'Payments' },
   ]
 
   const handleLogout = () => {

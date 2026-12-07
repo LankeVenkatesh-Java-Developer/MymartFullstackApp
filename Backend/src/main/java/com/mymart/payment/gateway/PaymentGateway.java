@@ -12,6 +12,26 @@ public interface PaymentGateway {
 
     GatewayRefundResult refund(GatewayRefundRequest request);
 
+    /** Public key identifier safe to expose to clients (e.g. Razorpay Key ID). */
+    default String getPublicKeyId() {
+        return null;
+    }
+
+    /** Whether the gateway is currently enabled by admin configuration. */
+    default boolean isEnabled() {
+        return true;
+    }
+
+    /** Verify a webhook payload signature. Returns false by default. */
+    default boolean verifyWebhookSignature(String payload, String signatureHeader) {
+        return false;
+    }
+
+    /** Fetch the authoritative payment status from the gateway. */
+    default String fetchPaymentStatus(String gatewayPaymentId) {
+        return null;
+    }
+
     record GatewayOrderRequest(String orderReference, BigDecimal amount, String currency,
                                String customerEmail, String customerName, String description) {
     }

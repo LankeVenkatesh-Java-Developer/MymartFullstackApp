@@ -1,0 +1,228 @@
+package com.mymart.payment.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mymart.order.service.OrderService;
+import com.mymart.payment.entity.Payment;
+import com.mymart.payment.entity.PaymentRefund;
+import com.mymart.payment.entity.PaymentWebhookEvent;
+import com.mymart.payment.entity.RefundStatus;
+import com.mymart.payment.gateway.PaymentGateway;
+import com.mymart.payment.repository.PaymentRefundRepository;
+import com.mymart.payment.repository.PaymentRepository;
+import com.mymart.payment.repository.PaymentWebhookEventRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.LocalDateTime;
+import java.util.HexFormat;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * Handles Razorpay webhook events. Processing is idempotent: each event is
+ * deduplicated by a unique event id stored in payment_webhook_events.
+ */
+@Slf4j
+@Service
+public class PaymentWebhookService {
+
+    private final PaymentWebhookEventRepository eventRepository;
+    private final PaymentRepository paymentRepository;
+    private final PaymentRefundRepository refundRepository;
+    private final OrderService orderService;
+    private final Map<String, PaymentGateway> gateways;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public PaymentWebhookService(PaymentWebhookEventRepository eventRepository,
+                                 PaymentRepository paymentRepository,
+                                 PaymentRefundRepository refundRepository,
+                                 OrderService orderService,
+                                 java.util.List<PaymentGateway> gatewayList) {
+        this.eventRepository = eventRepository;
+        this.paymentRepository = paymentRepository;
+        this.refundRepository = refundRepository;
+        this.orderService = orderService;
+        this.gateways = gatewayList.stream()
+                .collect(Collectors.toMap(g -> g.getName().toUpperCase(), Function.identity()));
+    }
+
+    /**
+     * @return true if the event was accepted (new or already processed), false if rejected
+     */
+    @Transactional
+    public boolean handleRazorpayWebhook(String payload, String signatureHeader, String eventIdHeader) {
+        PaymentGateway gateway = gateways.get("RAZORPAY");
+        if (gateway == null || !gateway.verifyWebhookSignature(payload, signatureHeader)) {
+            log.warn("Razorpay webhook signature verification failed");
+            return false;
+        }
+
+        JsonNode root;
+        try {
+            root = objectMapper.readTree(payload);
+        } catch (Exception e) {
+            log.warn("Failed to parse Razorpay webhook payload: {}", e.getMessage());
+            return false;
+        }
+
+        String eventType = root.path("event").asText("unknown");
+        String eventId = (eventIdHeader != null && !eventIdHeader.isBlank())
+                ? eventIdHeader
+                : sha256(payload);
+
+        // Idempotency: skip already-seen events
+        if (eventRepository.existsByEventId(eventId)) {
+            log.info("Duplicate Razorpay webhook event {} ({}), skipping", eventId, eventType);
+            return true;
+        }
+
+        PaymentWebhookEvent event = PaymentWebhookEvent.builder()
+                .eventId(eventId)
+                .eventType(eventType)
+                .payload(payload)
+                .processingStatus("PROCESSING")
+                .build();
+        event = eventRepository.save(event);
+
+        try {
+            processEvent(eventType, root);
+            event.setProcessingStatus("PROCESSED");
+            event.setProcessedAt(LocalDateTime.now());
+        } catch (Exception e) {
+            log.error("Failed to process Razorpay webhook {} ({}): {}", eventId, eventType, e.getMessage(), e);
+            event.setProcessingStatus("FAILED");
+            event.setErrorMessage(e.getMessage());
+        }
+        eventRepository.save(event);
+        return true;
+    }
+
+    private void processEvent(String eventType, JsonNode root) {
+        switch (eventType) {
+            case "payment.captured" -> handlePaymentCaptured(root);
+            case "payment.failed" -> handlePaymentFailed(root);
+            case "order.paid" -> handleOrderPaid(root);
+            case "refund.created", "refund.processed" -> handleRefundUpdated(root, RefundStatus.PROCESSED);
+            case "refund.failed" -> handleRefundUpdated(root, RefundStatus.FAILED);
+            default -> log.info("Ignoring Razorpay webhook event type: {}", eventType);
+        }
+    }
+
+    private void handlePaymentCaptured(JsonNode root) {
+        String paymentId = extractPaymentId(root);
+        if (paymentId == null) return;
+        paymentRepository.findByGatewayPaymentId(paymentId).ifPresentOrElse(payment -> {
+            if (payment.getStatus() == com.mymart.payment.entity.PaymentStatus.SUCCESS) {
+                return; // already processed
+            }
+            payment.setStatus(com.mymart.payment.entity.PaymentStatus.SUCCESS);
+            payment.setSignatureVerified(true);
+            paymentRepository.save(payment);
+            orderService.markOrderPaid(payment.getOrder().getId(), payment.getMethod());
+            log.info("Webhook: payment {} captured for order {}", paymentId,
+                    payment.getOrder().getOrderNumber());
+        }, () -> log.warn("Webhook: no payment found for razorpay_payment_id {}", paymentId));
+    }
+
+    private void handlePaymentFailed(JsonNode root) {
+        String paymentId = extractPaymentId(root);
+        if (paymentId == null) return;
+        paymentRepository.findByGatewayPaymentId(paymentId).ifPresentOrElse(payment -> {
+            if (payment.getStatus() == com.mymart.payment.entity.PaymentStatus.SUCCESS) {
+                return;
+            }
+            payment.setStatus(com.mymart.payment.entity.PaymentStatus.FAILED);
+            JsonNode error = root.path("payload").path("payment").path("entity").path("error_description");
+            if (!error.isMissingNode() && !error.asText().isBlank()) {
+                payment.setFailureReason(error.asText());
+            }
+            paymentRepository.save(payment);
+            orderService.markOrderPaymentFailed(payment.getOrder().getId(), payment.getFailureReason());
+            log.info("Webhook: payment {} failed for order {}", paymentId,
+                    payment.getOrder().getOrderNumber());
+        }, () -> log.warn("Webhook: no payment found for razorpay_payment_id {}", paymentId));
+    }
+
+    private void handleOrderPaid(JsonNode root) {
+        JsonNode payments = root.path("payload").path("order").path("entity").path("payments");
+        if (payments.isArray()) {
+            for (JsonNode p : payments) {
+                String paymentId = p.path("payment_id").asText(null);
+                if (paymentId != null) {
+                    handlePaymentCapturedById(paymentId);
+                }
+            }
+        }
+    }
+
+    private void handlePaymentCapturedById(String paymentId) {
+        paymentRepository.findByGatewayPaymentId(paymentId).ifPresent(payment -> {
+            if (payment.getStatus() != com.mymart.payment.entity.PaymentStatus.SUCCESS) {
+                payment.setStatus(com.mymart.payment.entity.PaymentStatus.SUCCESS);
+                payment.setSignatureVerified(true);
+                paymentRepository.save(payment);
+                orderService.markOrderPaid(payment.getOrder().getId(), payment.getMethod());
+            }
+        });
+    }
+
+    private void handleRefundUpdated(JsonNode root, RefundStatus status) {
+        JsonNode entity = root.path("payload").path("refund").path("entity");
+        String refundId = entity.path("id").asText(null);
+        if (refundId == null) return;
+
+        Optional<PaymentRefund> refundOpt = refundRepository.findByRazorpayRefundId(refundId);
+        if (refundOpt.isEmpty()) {
+            log.warn("Webhook: no refund record found for razorpay_refund_id {}", refundId);
+            return;
+        }
+        PaymentRefund refund = refundOpt.get();
+        refund.setRefundStatus(status);
+        refundRepository.save(refund);
+
+        Payment payment = refund.getPayment();
+        if (status == RefundStatus.FAILED) {
+            // Reverse the refund amount on the payment
+            BigDecimal reversed = payment.getRefundAmount().subtract(refund.getRefundAmount());
+            payment.setRefundAmount(reversed.max(BigDecimal.ZERO));
+            if (payment.getRefundAmount().compareTo(BigDecimal.ZERO) == 0
+                    && payment.getStatus() != com.mymart.payment.entity.PaymentStatus.SUCCESS) {
+                payment.setStatus(com.mymart.payment.entity.PaymentStatus.SUCCESS);
+            } else if (payment.getRefundAmount().compareTo(BigDecimal.ZERO) > 0) {
+                payment.setStatus(com.mymart.payment.entity.PaymentStatus.PARTIALLY_REFUNDED);
+            }
+        } else {
+            // Ensure payment status reflects cumulative refunds
+            if (payment.getRefundAmount().compareTo(payment.getAmount()) >= 0) {
+                payment.setStatus(com.mymart.payment.entity.PaymentStatus.REFUNDED);
+                orderService.markOrderRefunded(payment.getOrder().getId());
+            } else if (payment.getRefundAmount().compareTo(BigDecimal.ZERO) > 0) {
+                payment.setStatus(com.mymart.payment.entity.PaymentStatus.PARTIALLY_REFUNDED);
+            }
+        }
+        paymentRepository.save(payment);
+        log.info("Webhook: refund {} status -> {}", refundId, status);
+    }
+
+    private String extractPaymentId(JsonNode root) {
+        JsonNode id = root.path("payload").path("payment").path("entity").path("id");
+        return id.isMissingNode() || id.isNull() ? null : id.asText();
+    }
+
+    private static String sha256(String input) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            return HexFormat.of().formatHex(digest.digest(input.getBytes(StandardCharsets.UTF_8)));
+        } catch (Exception e) {
+            return String.valueOf(input.hashCode());
+        }
+    }
+}

@@ -2,7 +2,7 @@ import api from './api'
 
 export const paymentService = {
   initiatePayment: async (paymentData) => {
-    const response = await api.post('/payments/create', paymentData)
+    const response = await api.post('/payments/create-order', paymentData)
     return response.data
   },
 
@@ -33,6 +33,16 @@ export const paymentService = {
 
   getPaymentMethods: async () => {
     const response = await api.get('/payments/methods')
+    return response.data
+  },
+
+  getGatewayConfig: async () => {
+    const response = await api.get('/payments/gateway-config')
+    return response.data
+  },
+
+  getMyTransactions: async () => {
+    const response = await api.get('/payments/my-transactions')
     return response.data
   },
 }

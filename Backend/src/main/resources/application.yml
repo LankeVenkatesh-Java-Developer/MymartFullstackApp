@@ -67,6 +67,8 @@ app:
     sandbox-secret: ${PAYMENT_SANDBOX_SECRET:sandbox-secret-key}
     razorpay-key-id: ${RAZORPAY_KEY_ID:}
     razorpay-key-secret: ${RAZORPAY_KEY_SECRET:}
+    razorpay-webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+    encryption-key: ${PAYMENT_ENCRYPTION_KEY:${JWT_SECRET:change-me-in-production-use-a-long-random-secret-at-least-64-chars}}
     stripe-secret-key: ${STRIPE_SECRET_KEY:}
     stripe-webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
     currency: INR

@@ -17,6 +17,7 @@ public class InitiatePaymentResponse {
     private String gatewayOrderId;
     private String paymentUrl;
     private String keyId;
+    private String currency;
     private String status;
     private String orderNumber;
 }

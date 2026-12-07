@@ -57,6 +57,9 @@ public class Payment {
     @Column(length = 500)
     private String signature;
 
+    @Column(name = "signature_verified", nullable = false)
+    private boolean signatureVerified;
+
     @Column(name = "refund_amount", nullable = false, precision = 10, scale = 2)
     private BigDecimal refundAmount;
 

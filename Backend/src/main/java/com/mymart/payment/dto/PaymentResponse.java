@@ -25,6 +25,8 @@ public class PaymentResponse {
     private String currency;
     private String status;
     private String method;
+    private boolean signatureVerified;
+    private String customerName;
     private BigDecimal refundAmount;
     private String refundId;
     private String failureReason;

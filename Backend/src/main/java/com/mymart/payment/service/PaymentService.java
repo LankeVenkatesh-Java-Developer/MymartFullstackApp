@@ -10,11 +10,19 @@ import com.mymart.order.entity.PaymentStatus;
 import com.mymart.order.service.OrderService;
 import com.mymart.payment.dto.*;
 import com.mymart.payment.entity.Payment;
+import com.mymart.payment.entity.PaymentRefund;
+import com.mymart.payment.entity.RefundStatus;
 import com.mymart.payment.gateway.PaymentGateway;
+import com.mymart.payment.repository.PaymentRefundRepository;
 import com.mymart.payment.repository.PaymentRepository;
+import com.mymart.payment.service.PaymentGatewaySettingsService.RazorpayConfig;
 import com.mymart.user.entity.User;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +40,8 @@ import java.util.stream.Collectors;
 public class PaymentService {
 
     private final PaymentRepository paymentRepository;
+    private final PaymentRefundRepository refundRepository;
+    private final PaymentGatewaySettingsService gatewaySettingsService;
     private final OrderService orderService;
     private final NotificationService notificationService;
     private final EmailService emailService;
@@ -40,6 +50,8 @@ public class PaymentService {
     private final String currency;
 
     public PaymentService(PaymentRepository paymentRepository,
+                          PaymentRefundRepository refundRepository,
+                          PaymentGatewaySettingsService gatewaySettingsService,
                           OrderService orderService,
                           NotificationService notificationService,
                           EmailService emailService,
@@ -47,6 +59,8 @@ public class PaymentService {
                           @Value("${app.payment.default-gateway:sandbox}") String defaultGateway,
                           @Value("${app.payment.currency:INR}") String currency) {
         this.paymentRepository = paymentRepository;
+        this.refundRepository = refundRepository;
+        this.gatewaySettingsService = gatewaySettingsService;
         this.orderService = orderService;
         this.notificationService = notificationService;
         this.emailService = emailService;
@@ -73,6 +87,33 @@ public class PaymentService {
         }
 
         PaymentGateway gateway = resolveGateway(request.getGateway());
+
+        if (!gateway.isEnabled()) {
+            throw new BadRequestException("Payment gateway " + gateway.getName() + " is currently disabled");
+        }
+        validateAmountLimits(gateway, order.getTotal());
+
+        // Idempotency: reuse an existing pending payment for this order+gateway
+        var existingPending = paymentRepository
+                .findFirstByOrder_IdAndStatusOrderByCreatedAtDesc(order.getId(),
+                        com.mymart.payment.entity.PaymentStatus.PENDING);
+        if (existingPending.isPresent()
+                && existingPending.get().getGateway().equalsIgnoreCase(gateway.getName())
+                && existingPending.get().getGatewayOrderId() != null) {
+            Payment pending = existingPending.get();
+            log.info("Reusing pending payment {} for order {}", pending.getPaymentNumber(), order.getOrderNumber());
+            return InitiatePaymentResponse.builder()
+                    .paymentId(pending.getId())
+                    .paymentNumber(pending.getPaymentNumber())
+                    .gateway(pending.getGateway())
+                    .gatewayOrderId(pending.getGatewayOrderId())
+                    .paymentUrl(null)
+                    .keyId(gateway.getPublicKeyId())
+                    .currency(pending.getCurrency())
+                    .status(pending.getStatus().name())
+                    .orderNumber(order.getOrderNumber())
+                    .build();
+        }
 
         PaymentGateway.GatewayOrderResult gatewayOrder = gateway.createOrder(
                 new PaymentGateway.GatewayOrderRequest(
@@ -102,6 +143,7 @@ public class PaymentService {
                 .gatewayOrderId(gatewayOrder.gatewayOrderId())
                 .paymentUrl(gatewayOrder.paymentUrl())
                 .keyId(gatewayOrder.keyId())
+                .currency(currency)
                 .status(payment.getStatus().name())
                 .orderNumber(order.getOrderNumber())
                 .build();
@@ -139,6 +181,7 @@ public class PaymentService {
         payment.setStatus(com.mymart.payment.entity.PaymentStatus.SUCCESS);
         payment.setGatewayPaymentId(gatewayPaymentId);
         payment.setSignature(request.getSignature());
+        payment.setSignatureVerified(true);
         if (request.getPaymentMethod() != null) {
             payment.setMethod(request.getPaymentMethod());
         }
@@ -165,15 +208,17 @@ public class PaymentService {
         if (!payment.getUser().getId().equals(user.getId()) && !SecurityUtils.isAdmin()) {
             throw new ForbiddenException("You do not have access to this payment");
         }
-        if (payment.getStatus() != com.mymart.payment.entity.PaymentStatus.SUCCESS) {
+        if (payment.getStatus() != com.mymart.payment.entity.PaymentStatus.SUCCESS
+                && payment.getStatus() != com.mymart.payment.entity.PaymentStatus.PARTIALLY_REFUNDED) {
             throw new BadRequestException("Only successful payments can be refunded");
         }
 
+        BigDecimal remaining = payment.getAmount().subtract(payment.getRefundAmount());
         BigDecimal refundAmount = request.getAmount() != null
-                ? request.getAmount() : payment.getAmount().subtract(payment.getRefundAmount());
+                ? request.getAmount() : remaining;
         if (refundAmount.compareTo(BigDecimal.ZERO) <= 0
-                || refundAmount.compareTo(payment.getAmount().subtract(payment.getRefundAmount())) > 0) {
-            throw new BadRequestException("Invalid refund amount");
+                || refundAmount.compareTo(remaining) > 0) {
+            throw new BadRequestException("Invalid refund amount. Remaining refundable: " + remaining);
         }
 
         PaymentGateway gateway = resolveGateway(payment.getGateway());
@@ -181,11 +226,23 @@ public class PaymentService {
                 new PaymentGateway.GatewayRefundRequest(
                         payment.getGatewayPaymentId(), refundAmount, request.getReason()));
 
+        // Record the refund attempt; final status is confirmed via webhook/response
+        refundRepository.save(PaymentRefund.builder()
+                .payment(payment)
+                .razorpayRefundId(result.refundId())
+                .refundAmount(refundAmount)
+                .refundStatus("processed".equalsIgnoreCase(result.status())
+                        ? RefundStatus.PROCESSED : RefundStatus.PENDING)
+                .refundReason(request.getReason())
+                .build());
+
         payment.setRefundAmount(payment.getRefundAmount().add(refundAmount));
         payment.setRefundId(result.refundId());
         if (payment.getRefundAmount().compareTo(payment.getAmount()) >= 0) {
             payment.setStatus(com.mymart.payment.entity.PaymentStatus.REFUNDED);
             orderService.markOrderRefunded(payment.getOrder().getId());
+        } else {
+            payment.setStatus(com.mymart.payment.entity.PaymentStatus.PARTIALLY_REFUNDED);
         }
         paymentRepository.save(payment);
 
@@ -217,14 +274,59 @@ public class PaymentService {
                 .map(this::toResponse).toList();
     }
 
+    public List<PaymentResponse> getMyTransactions() {
+        Long userId = SecurityUtils.getCurrentUserId();
+        return paymentRepository.findByUser_IdOrderByCreatedAtDesc(userId).stream()
+                .map(this::toResponse).toList();
+    }
+
+    /** Public checkout configuration: enabled gateway, key id, currency, methods. */
+    public Map<String, Object> getGatewayConfig() {
+        RazorpayConfig cfg = gatewaySettingsService.getEffectiveConfig();
+        PaymentGateway razorpay = gateways.get("RAZORPAY");
+        boolean razorpayEnabled = razorpay != null && razorpay.isEnabled() && cfg.isConfigured();
+        Map<String, Object> config = new java.util.LinkedHashMap<>();
+        config.put("razorpayEnabled", razorpayEnabled);
+        config.put("keyId", razorpayEnabled ? cfg.keyId() : null);
+        config.put("currency", cfg.currency());
+        config.put("environment", cfg.environment());
+        config.put("codEnabled", cfg.enableCod());
+        config.put("paymentDescription", cfg.paymentDescription());
+        config.put("methods", getPaymentMethods());
+        return config;
+    }
+
     public List<Map<String, Object>> getPaymentMethods() {
-        return List.of(
-                Map.of("id", "UPI", "name", "UPI", "description", "Pay using UPI apps", "enabled", true),
-                Map.of("id", "CREDIT_CARD", "name", "Credit Card", "description", "Visa, Mastercard, RuPay", "enabled", true),
-                Map.of("id", "DEBIT_CARD", "name", "Debit Card", "description", "All major debit cards", "enabled", true),
-                Map.of("id", "NET_BANKING", "name", "Net Banking", "description", "All major banks", "enabled", true),
-                Map.of("id", "WALLET", "name", "Wallet", "description", "Paytm, PhonePe, Amazon Pay", "enabled", true)
-        );
+        RazorpayConfig cfg = gatewaySettingsService.getEffectiveConfig();
+        boolean razorpayEnabled = gateways.get("RAZORPAY") != null
+                && gateways.get("RAZORPAY").isEnabled() && cfg.isConfigured();
+        List<Map<String, Object>> methods = new java.util.ArrayList<>();
+        if (razorpayEnabled) {
+            if (cfg.enableUpi()) methods.add(Map.of("id", "UPI", "name", "UPI", "description", "Pay using UPI apps", "enabled", true));
+            if (cfg.enableCards()) {
+                methods.add(Map.of("id", "CREDIT_CARD", "name", "Credit Card", "description", "Visa, Mastercard, RuPay", "enabled", true));
+                methods.add(Map.of("id", "DEBIT_CARD", "name", "Debit Card", "description", "All major debit cards", "enabled", true));
+            }
+            if (cfg.enableNetbanking()) methods.add(Map.of("id", "NET_BANKING", "name", "Net Banking", "description", "All major banks", "enabled", true));
+            if (cfg.enableWallets()) methods.add(Map.of("id", "WALLET", "name", "Wallet", "description", "Paytm, PhonePe, Amazon Pay", "enabled", true));
+        }
+        if (cfg.enableCod()) {
+            methods.add(Map.of("id", "COD", "name", "Cash on Delivery", "description", "Pay when your order arrives", "enabled", true));
+        }
+        return methods;
+    }
+
+    private void validateAmountLimits(PaymentGateway gateway, BigDecimal amount) {
+        if (!"RAZORPAY".equalsIgnoreCase(gateway.getName())) {
+            return;
+        }
+        RazorpayConfig cfg = gatewaySettingsService.getEffectiveConfig();
+        if (cfg.minAmount() != null && amount.compareTo(cfg.minAmount()) < 0) {
+            throw new BadRequestException("Amount is below the minimum transaction amount of " + cfg.minAmount());
+        }
+        if (cfg.maxAmount() != null && amount.compareTo(cfg.maxAmount()) > 0) {
+            throw new BadRequestException("Amount exceeds the maximum transaction amount of " + cfg.maxAmount());
+        }
     }
 
     private Payment findPayment(VerifyPaymentRequest request) {
@@ -240,7 +342,15 @@ public class PaymentService {
     }
 
     private PaymentGateway resolveGateway(String name) {
-        String gatewayName = (name == null || name.isBlank()) ? defaultGateway : name.toUpperCase();
+        String gatewayName;
+        if (name == null || name.isBlank()) {
+            // Prefer Razorpay when admin has enabled it; otherwise fall back to configured default
+            PaymentGateway razorpay = gateways.get("RAZORPAY");
+            gatewayName = (razorpay != null && razorpay.isEnabled())
+                    ? "RAZORPAY" : defaultGateway;
+        } else {
+            gatewayName = name.toUpperCase();
+        }
         PaymentGateway gateway = gateways.get(gatewayName);
         if (gateway == null) {
             throw new BadRequestException("Unsupported payment gateway: " + name
@@ -267,6 +377,8 @@ public class PaymentService {
                 .currency(p.getCurrency())
                 .status(p.getStatus().name())
                 .method(p.getMethod())
+                .signatureVerified(p.isSignatureVerified())
+                .customerName(p.getUser() != null ? p.getUser().getFullName() : null)
                 .refundAmount(p.getRefundAmount())
                 .refundId(p.getRefundId())
                 .failureReason(p.getFailureReason())

@@ -1,52 +1,35 @@
 import { CreditCard, Smartphone, Building2, Wallet, Banknote, Check } from 'lucide-react'
 
-const PaymentMethodSelector = ({ selectedMethod, onMethodChange }) => {
-  const paymentMethods = [
-    {
-      id: 'UPI',
-      name: 'UPI',
-      description: 'Pay using UPI apps like GPay, PhonePe, Paytm',
-      icon: Smartphone,
-      popular: true,
-    },
-    {
-      id: 'CREDIT_CARD',
-      name: 'Credit Card',
-      description: 'Visa, Mastercard, RuPay, Amex',
-      icon: CreditCard,
-    },
-    {
-      id: 'DEBIT_CARD',
-      name: 'Debit Card',
-      description: 'All major debit cards',
-      icon: CreditCard,
-    },
-    {
-      id: 'NET_BANKING',
-      name: 'Net Banking',
-      description: 'All major banks supported',
-      icon: Building2,
-    },
-    {
-      id: 'WALLET',
-      name: 'Wallet',
-      description: 'Paytm, PhonePe, Amazon Pay, etc.',
-      icon: Wallet,
-    },
-    {
-      id: 'CASH_ON_DELIVERY',
-      name: 'Cash on Delivery',
-      description: 'Pay when you receive your order',
-      icon: Banknote,
-    },
-  ]
+const ICONS = {
+  UPI: Smartphone,
+  CREDIT_CARD: CreditCard,
+  DEBIT_CARD: CreditCard,
+  NET_BANKING: Building2,
+  WALLET: Wallet,
+  COD: Banknote,
+  CASH_ON_DELIVERY: Banknote,
+}
+
+const DEFAULT_METHODS = [
+  { id: 'UPI', name: 'UPI', description: 'Pay using UPI apps like GPay, PhonePe, Paytm', popular: true },
+  { id: 'CREDIT_CARD', name: 'Credit Card', description: 'Visa, Mastercard, RuPay, Amex' },
+  { id: 'DEBIT_CARD', name: 'Debit Card', description: 'All major debit cards' },
+  { id: 'NET_BANKING', name: 'Net Banking', description: 'All major banks supported' },
+  { id: 'WALLET', name: 'Wallet', description: 'Paytm, PhonePe, Amazon Pay, etc.' },
+  { id: 'CASH_ON_DELIVERY', name: 'Cash on Delivery', description: 'Pay when you receive your order' },
+]
+
+const PaymentMethodSelector = ({ selectedMethod, onMethodChange, methods }) => {
+  const list = (methods && methods.length > 0 ? methods : DEFAULT_METHODS)
+    .filter(m => m.enabled !== false)
+    .map(m => ({ ...m, icon: ICONS[m.id] || CreditCard }))
 
   return (
     <div className="space-y-3">
-      {paymentMethods.map((method) => {
+      {list.map((method) => {
         const Icon = method.icon
         const isSelected = selectedMethod === method.id
-        
+
         return (
           <label
             key={method.id}

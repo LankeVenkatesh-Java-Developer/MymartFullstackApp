@@ -28,6 +28,8 @@ import ReportsPage from '../pages/admin/ReportsPage'
 import AdminNotifications from '../pages/admin/AdminNotifications'
 import AdminSettings from '../pages/admin/AdminSettings'
 import EmailSettingsPage from '../pages/admin/EmailSettingsPage'
+import PaymentGatewaySettingsPage from '../pages/admin/PaymentGatewaySettingsPage'
+import PaymentManagementPage from '../pages/admin/PaymentManagementPage'
 
 // Auth Pages
 import LoginPage from '../pages/auth/LoginPage'
@@ -112,6 +114,8 @@ const AppRoutes = () => {
         <Route path="notifications" element={<AdminNotifications />} />
         <Route path="settings" element={<AdminSettings />} />
         <Route path="email" element={<EmailSettingsPage />} />
+        <Route path="payment-gateway" element={<PaymentGatewaySettingsPage />} />
+        <Route path="payments" element={<PaymentManagementPage />} />
       </Route>
 
       {/* Error Routes */}
