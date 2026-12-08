@@ -2,44 +2,59 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 import { fetchProducts, deleteProduct, updateProduct } from '../../store/slices/productsSlice'
-import { fetchCategories } from '../../store/slices/categoriesSlice'
+import { categoryService } from '../../services/api/categoryService'
+import { unwrap } from '../../utils/apiMappers'
 import { formatCurrency } from '../../utils/formatters'
-import { Plus, Edit, Trash2, Search, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Plus, Edit, Trash2, Search, Eye, EyeOff, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import { toast } from 'react-toastify'
 
 const ProductManagement = () => {
   const dispatch = useDispatch()
-  const { products, loading, error } = useSelector(state => state.products)
-  const { categories } = useSelector(state => state.categories)
+  const { products, loading, error, pagination } = useSelector(state => state.products)
+  const [categoryOptions, setCategoryOptions] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
   const [stockFilter, setStockFilter] = useState('')
+  const [minPrice, setMinPrice] = useState('')
+  const [maxPrice, setMaxPrice] = useState('')
+  const [page, setPage] = useState(1)
   const [deleteConfirm, setDeleteConfirm] = useState({ isOpen: false, productId: null })
 
   useEffect(() => {
-    dispatch(fetchCategories())
-  }, [dispatch])
+    categoryService.getCategoryOptions()
+      .then(res => {
+        const list = unwrap(res) || []
+        const nameById = new Map(list.map(c => [c.id, c.name]))
+        setCategoryOptions(list.map(c => ({
+          ...c,
+          parentName: c.parentId ? nameById.get(c.parentId) || '' : '',
+        })))
+      })
+      .catch(() => setCategoryOptions([]))
+  }, [])
 
   useEffect(() => {
     const params = {
       search: searchTerm || undefined,
       categoryId: categoryFilter || undefined,
-      limit: 100,
+      status: statusFilter || undefined,
+      minPrice: minPrice || undefined,
+      maxPrice: maxPrice || undefined,
+      inStock: stockFilter === 'in_stock' ? true : stockFilter === 'out_of_stock' ? false : undefined,
+      page,
+      limit: 10,
     }
     dispatch(fetchProducts(params))
-  }, [dispatch, searchTerm, categoryFilter])
+  }, [dispatch, searchTerm, categoryFilter, statusFilter, stockFilter, minPrice, maxPrice, page])
 
   const filteredProducts = products.filter(product => {
-    const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (product.sku || '').toLowerCase().includes(searchTerm.toLowerCase())
-    const matchesCategory = !categoryFilter || product.categoryId === parseInt(categoryFilter)
-    const matchesStock = !stockFilter ||
-      (stockFilter === 'in_stock' && product.stockQuantity > 0) ||
-      (stockFilter === 'out_of_stock' && product.stockQuantity === 0) ||
-      (stockFilter === 'low_stock' && product.stockQuantity > 0 && product.stockQuantity < 10)
-
-    return matchesSearch && matchesCategory && matchesStock
+    if (stockFilter === 'low_stock') {
+      const threshold = product.minStockLevel > 0 ? product.minStockLevel : 10
+      return product.stockQuantity > 0 && product.stockQuantity <= threshold
+    }
+    return true
   })
 
   const handleDelete = (id) => {
@@ -105,32 +120,41 @@ const ProductManagement = () => {
 
       {/* Filters */}
       <div className="card p-4 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-secondary" />
             <input
               type="text"
-              placeholder="Search products..."
+              placeholder="Search name or SKU..."
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1) }}
               className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
             />
           </div>
           <select
             value={categoryFilter}
-            onChange={(e) => setCategoryFilter(e.target.value)}
+            onChange={(e) => { setCategoryFilter(e.target.value); setPage(1) }}
             className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Categories</option>
-            {categories.map((category) => (
+            {categoryOptions.map((category) => (
               <option key={category.id} value={category.id}>
-                {category.name}
+                {category.parentName ? `${category.parentName} / ${category.name}` : category.name}
               </option>
             ))}
           </select>
           <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+          >
+            <option value="">All Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+          <select
             value={stockFilter}
-            onChange={(e) => setStockFilter(e.target.value)}
+            onChange={(e) => { setStockFilter(e.target.value); setPage(1) }}
             className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
           >
             <option value="">All Stock Status</option>
@@ -138,6 +162,22 @@ const ProductManagement = () => {
             <option value="out_of_stock">Out of Stock</option>
             <option value="low_stock">Low Stock</option>
           </select>
+          <input
+            type="number"
+            min="0"
+            placeholder="Min price"
+            value={minPrice}
+            onChange={(e) => { setMinPrice(e.target.value); setPage(1) }}
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+          />
+          <input
+            type="number"
+            min="0"
+            placeholder="Max price"
+            value={maxPrice}
+            onChange={(e) => { setMaxPrice(e.target.value); setPage(1) }}
+            className="px-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+          />
         </div>
       </div>
 
@@ -168,9 +208,9 @@ const ProductManagement = () => {
                   <tr key={product.id} className="hover:bg-secondary-50 dark:hover:bg-secondary-800">
                     <td className="px-4 py-3">
                       <div className="flex items-center">
-                        {product.images && product.images.length > 0 ? (
+                        {product.primaryImage || (product.images && product.images.length > 0) ? (
                           <img
-                            src={product.images[0]}
+                            src={product.primaryImage || product.images[0]}
                             alt={product.name}
                             className="w-10 h-10 object-cover rounded-lg mr-3"
                           />
@@ -251,6 +291,29 @@ const ProductManagement = () => {
             </tbody>
           </table>
         </div>
+        {pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-secondary-200 dark:border-secondary-700">
+            <p className="text-sm text-text-secondary">
+              Page {pagination.page} of {pagination.totalPages} ({pagination.total} products)
+            </p>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 dark:border-secondary-600"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setPage(p => Math.min(pagination.totalPages, p + 1))}
+                disabled={page >= pagination.totalPages}
+                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 dark:border-secondary-600"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Delete Confirmation Dialog */}

@@ -2,28 +2,36 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { createProduct, updateProduct, fetchProductById } from '../../store/slices/productsSlice'
-import { fetchCategories } from '../../store/slices/categoriesSlice'
-import { ArrowLeft, Save, X, Loader2 } from 'lucide-react'
+import { categoryService } from '../../services/api/categoryService'
+import { unwrap } from '../../utils/apiMappers'
+import { ArrowLeft, Save, X, Loader2, Upload, Star } from 'lucide-react'
+import { productService } from '../../services/api/productService'
 import { toast } from 'react-toastify'
 
 const ProductForm = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
   const { id } = useParams()
-  const { categories } = useSelector(state => state.categories)
   const { selectedProduct, loading } = useSelector(state => state.products)
+  const [categoryOptions, setCategoryOptions] = useState([])
   const isEditing = !!id
 
   const [formData, setFormData] = useState({
     name: '',
     description: '',
+    shortDescription: '',
     sku: '',
     categoryId: '',
     brand: '',
+    taxPercent: '',
+    weight: '',
+    dimensions: '',
     price: '',
     originalPrice: '',
     stockQuantity: '',
+    minStockLevel: '',
     images: [],
+    primaryImage: '',
     specifications: {},
     status: 'ACTIVE',
     featured: false,
@@ -34,10 +42,20 @@ const ProductForm = () => {
 
   const [specifications, setSpecifications] = useState({ key: '', value: '' })
   const [imageUrl, setImageUrl] = useState('')
+  const [uploadingImages, setUploadingImages] = useState(false)
 
   useEffect(() => {
-    dispatch(fetchCategories())
-  }, [dispatch])
+    categoryService.getCategoryOptions()
+      .then(res => {
+        const list = (unwrap(res) || []).filter(c => c.status === 'ACTIVE')
+        const nameById = new Map(list.map(c => [c.id, c.name]))
+        setCategoryOptions(list.map(c => ({
+          ...c,
+          parentName: c.parentId ? nameById.get(c.parentId) || '' : '',
+        })))
+      })
+      .catch(() => setCategoryOptions([]))
+  }, [])
 
   useEffect(() => {
     if (isEditing && id) {
@@ -50,13 +68,19 @@ const ProductForm = () => {
       setFormData({
         name: selectedProduct.name || '',
         description: selectedProduct.description || '',
+        shortDescription: selectedProduct.shortDescription || '',
         sku: selectedProduct.sku || '',
         categoryId: selectedProduct.categoryId?.toString() || '',
         brand: selectedProduct.brand || '',
+        taxPercent: selectedProduct.taxPercent?.toString() || '',
+        weight: selectedProduct.weight?.toString() || '',
+        dimensions: selectedProduct.dimensions || '',
         price: selectedProduct.price?.toString() || '',
         originalPrice: selectedProduct.originalPrice?.toString() || '',
         stockQuantity: selectedProduct.stockQuantity?.toString() || '',
+        minStockLevel: selectedProduct.minStockLevel?.toString() || '',
         images: selectedProduct.images || [],
+        primaryImage: selectedProduct.primaryImage || selectedProduct.images?.[0] || '',
         specifications: selectedProduct.specifications || {},
         status: selectedProduct.status || 'ACTIVE',
         featured: selectedProduct.featured || false,
@@ -103,20 +127,59 @@ const ProductForm = () => {
   }
 
   const addImage = () => {
-    if (imageUrl && !formData.images.includes(imageUrl)) {
+    const url = imageUrl.trim()
+    if (url && !formData.images.includes(url)) {
       setFormData(prev => ({
         ...prev,
-        images: [...prev.images, imageUrl]
+        images: [...prev.images, url],
+        primaryImage: prev.primaryImage || url,
       }))
       setImageUrl('')
     }
   }
 
+  const handleImageFiles = async (e) => {
+    const files = Array.from(e.target.files || [])
+    if (!files.length) return
+    setUploadingImages(true)
+    try {
+      const uploaded = []
+      for (const file of files) {
+        const res = await productService.uploadImage(file, 'products')
+        const data = res?.data
+        const url = Array.isArray(data) ? data[0] : (typeof data === 'string' ? data : data?.url)
+        if (url) uploaded.push(url)
+      }
+      if (uploaded.length) {
+        setFormData(prev => {
+          const images = [...prev.images]
+          uploaded.forEach(url => { if (!images.includes(url)) images.push(url) })
+          return { ...prev, images, primaryImage: prev.primaryImage || images[0] }
+        })
+        toast.success(`${uploaded.length} image(s) uploaded`)
+      }
+    } catch (err) {
+      toast.error(err.apiMessage || err.message || 'Failed to upload images')
+    } finally {
+      setUploadingImages(false)
+      e.target.value = ''
+    }
+  }
+
+  const setPrimaryImage = (url) => {
+    setFormData(prev => ({ ...prev, primaryImage: url }))
+  }
+
   const removeImage = (index) => {
-    setFormData(prev => ({
-      ...prev,
-      images: prev.images.filter((_, i) => i !== index)
-    }))
+    setFormData(prev => {
+      const removed = prev.images[index]
+      const images = prev.images.filter((_, i) => i !== index)
+      return {
+        ...prev,
+        images,
+        primaryImage: prev.primaryImage === removed ? (images[0] || '') : prev.primaryImage,
+      }
+    })
   }
 
   const handleSubmit = async (e) => {
@@ -125,9 +188,13 @@ const ProductForm = () => {
     const productData = {
       ...formData,
       price: parseFloat(formData.price),
-      originalPrice: parseFloat(formData.originalPrice) || null,
+      originalPrice: formData.originalPrice ? parseFloat(formData.originalPrice) : null,
       stockQuantity: parseInt(formData.stockQuantity),
+      minStockLevel: formData.minStockLevel ? parseInt(formData.minStockLevel) : 0,
+      taxPercent: formData.taxPercent ? parseFloat(formData.taxPercent) : null,
+      weight: formData.weight ? parseFloat(formData.weight) : null,
       categoryId: parseInt(formData.categoryId),
+      primaryImage: formData.primaryImage || formData.images[0] || null,
     }
 
     try {
@@ -209,6 +276,20 @@ const ProductForm = () => {
                   />
                 </div>
 
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1">
+                    Short Description
+                  </label>
+                  <input
+                    type="text"
+                    name="shortDescription"
+                    value={formData.shortDescription}
+                    onChange={handleInputChange}
+                    maxLength={500}
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-text-primary mb-1">
@@ -250,9 +331,9 @@ const ProductForm = () => {
                     className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   >
                     <option value="">Select Category</option>
-                    {categories.map((category) => (
+                    {categoryOptions.map((category) => (
                       <option key={category.id} value={category.id}>
-                        {category.name}
+                        {category.parentName ? `${category.parentName} / ${category.name}` : category.name}
                       </option>
                     ))}
                   </select>
@@ -303,6 +384,64 @@ const ProductForm = () => {
                     value={formData.stockQuantity}
                     onChange={handleInputChange}
                     required
+                    min="0"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1">
+                    Tax / GST (%)
+                  </label>
+                  <input
+                    type="number"
+                    name="taxPercent"
+                    value={formData.taxPercent}
+                    onChange={handleInputChange}
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1">
+                    Weight
+                  </label>
+                  <input
+                    type="number"
+                    name="weight"
+                    value={formData.weight}
+                    onChange={handleInputChange}
+                    min="0"
+                    step="0.001"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1">
+                    Dimensions
+                  </label>
+                  <input
+                    type="text"
+                    name="dimensions"
+                    value={formData.dimensions}
+                    onChange={handleInputChange}
+                    placeholder="e.g. 10 x 5 x 2 cm"
+                    className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-text-primary mb-1">
+                    Min Stock Level
+                  </label>
+                  <input
+                    type="number"
+                    name="minStockLevel"
+                    value={formData.minStockLevel}
+                    onChange={handleInputChange}
                     min="0"
                     className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
                   />
@@ -376,6 +515,17 @@ const ProductForm = () => {
             <div className="card p-6">
               <h2 className="text-xl font-bold text-text-primary mb-4">Product Images</h2>
               <div className="space-y-4">
+                <label className={`btn-outline w-full flex items-center justify-center ${uploadingImages ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}>
+                  <Upload className="h-4 w-4 mr-2" />
+                  {uploadingImages ? 'Uploading...' : 'Upload Images'}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
+                    multiple
+                    onChange={handleImageFiles}
+                    className="hidden"
+                  />
+                </label>
                 <div className="flex space-x-2">
                   <input
                     type="url"
@@ -395,22 +545,42 @@ const ProductForm = () => {
                 
                 {formData.images.length > 0 && (
                   <div className="grid grid-cols-2 gap-2">
-                    {formData.images.map((image, index) => (
-                      <div key={index} className="relative group">
-                        <img
-                          src={image}
-                          alt={`Product ${index + 1}`}
-                          className="w-full h-24 object-cover rounded-lg"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => removeImage(index)}
-                          className="absolute top-1 right-1 p-1 bg-error text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </div>
-                    ))}
+                    {formData.images.map((image, index) => {
+                      const isPrimary = formData.primaryImage === image || (!formData.primaryImage && index === 0)
+                      return (
+                        <div key={`${image}-${index}`} className="relative group">
+                          <img
+                            src={image}
+                            alt={`Product ${index + 1}`}
+                            className={`w-full h-24 object-cover rounded-lg border-2 ${isPrimary ? 'border-primary-500' : 'border-transparent'}`}
+                          />
+                          {isPrimary && (
+                            <span className="absolute bottom-1 left-1 inline-flex items-center px-1.5 py-0.5 rounded bg-primary-600 text-white text-[10px]">
+                              <Star className="h-3 w-3 mr-1" /> Primary
+                            </span>
+                          )}
+                          <div className="absolute top-1 right-1 flex space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            {!isPrimary && (
+                              <button
+                                type="button"
+                                onClick={() => setPrimaryImage(image)}
+                                className="p-1 bg-surface text-text-primary rounded-full shadow"
+                                title="Set as primary"
+                              >
+                                <Star className="h-3 w-3" />
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => removeImage(index)}
+                              className="p-1 bg-error text-white rounded-full"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      )
+                    })}
                   </div>
                 )}
               </div>

@@ -55,7 +55,7 @@ const ProductCard = ({ product }) => {
         {/* Image */}
         <div className="relative aspect-square overflow-hidden bg-secondary-100 dark:bg-secondary-800">
           <img
-            src={product.images[0]}
+            src={product.primaryImage || product.images?.[0] || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=400&fit=crop'}
             alt={product.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />

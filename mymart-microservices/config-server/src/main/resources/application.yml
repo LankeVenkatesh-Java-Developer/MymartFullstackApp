@@ -1,0 +1,15 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  cloud:
+    config:
+      server:
+        native:
+          search-locations: file:./config-repo
+      fail-fast: false
+
+# Configuration files for each service live in ./config-repo
+# e.g. config-repo/user-service.yml, config-repo/application.yml (shared defaults)

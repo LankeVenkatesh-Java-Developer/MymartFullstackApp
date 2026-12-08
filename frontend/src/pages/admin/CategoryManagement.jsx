@@ -2,29 +2,57 @@ import { useState, useEffect } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { fetchCategories, createCategory, updateCategory, deleteCategory } from '../../store/slices/categoriesSlice'
 import { formatDate } from '../../utils/formatters'
-import { Plus, Edit, Trash2, Search, Eye, EyeOff, Loader2 } from 'lucide-react'
+import { Plus, Edit, Trash2, Search, Eye, EyeOff, Loader2, Upload, ChevronLeft, ChevronRight } from 'lucide-react'
 import ConfirmDialog from '../../components/common/ConfirmDialog'
+import { productService } from '../../services/api/productService'
+import { categoryService } from '../../services/api/categoryService'
+import { mapCategory, unwrap } from '../../utils/apiMappers'
 import { toast } from 'react-toastify'
 
 const CategoryManagement = () => {
   const dispatch = useDispatch()
-  const { categories, loading, error } = useSelector(state => state.categories)
+  const { categories, loading, error, pagination } = useSelector(state => state.categories)
   const [searchTerm, setSearchTerm] = useState('')
+  const [statusFilter, setStatusFilter] = useState('')
+  const [page, setPage] = useState(1)
   const [showModal, setShowModal] = useState(false)
   const [editingCategory, setEditingCategory] = useState(null)
-  const [formData, setFormData] = useState({
+  const [uploadingImage, setUploadingImage] = useState(false)
+  const [parentOptions, setParentOptions] = useState([])
+  const emptyForm = {
     name: '',
     description: '',
     imageUrl: '',
+    parentId: '',
     status: 'ACTIVE',
     featured: false,
     sortOrder: 0,
-  })
+  }
+  const [formData, setFormData] = useState(emptyForm)
   const [deleteConfirm, setDeleteConfirm] = useState({ isOpen: false, categoryId: null })
 
   useEffect(() => {
-    dispatch(fetchCategories({ search: searchTerm }))
-  }, [dispatch, searchTerm])
+    dispatch(fetchCategories({
+      search: searchTerm || undefined,
+      status: statusFilter || undefined,
+      page,
+      limit: 10,
+    }))
+  }, [dispatch, searchTerm, statusFilter, page])
+
+  useEffect(() => {
+    categoryService.getCategoryOptions()
+      .then(res => {
+        const list = unwrap(res) || []
+        const nameById = new Map(list.map(item => [item.id, item.name]))
+        setParentOptions(list.map(item => ({
+          id: item.id,
+          name: item.name,
+          parentName: item.parentId ? nameById.get(item.parentId) || '' : '',
+        })))
+      })
+      .catch(() => setParentOptions([]))
+  }, [])
 
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -36,22 +64,51 @@ const CategoryManagement = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const payload = {
+      ...formData,
+      parentId: formData.parentId ? Number(formData.parentId) : null,
+      sortOrder: Number(formData.sortOrder) || 0,
+    }
     
     try {
       if (editingCategory) {
-        await dispatch(updateCategory({ id: editingCategory.id, categoryData: formData })).unwrap()
+        await dispatch(updateCategory({ id: editingCategory.id, categoryData: payload })).unwrap()
         toast.success('Category updated successfully')
       } else {
-        await dispatch(createCategory(formData)).unwrap()
+        await dispatch(createCategory(payload)).unwrap()
         toast.success('Category created successfully')
       }
       
       setShowModal(false)
       setEditingCategory(null)
-      setFormData({ name: '', description: '', imageUrl: '', status: 'ACTIVE', featured: false, sortOrder: 0 })
+      setFormData(emptyForm)
     } catch (err) {
       toast.error(err.message || 'Failed to save category')
     }
+  }
+
+  const handleImageUpload = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingImage(true)
+    try {
+      const res = await productService.uploadImage(file, 'categories')
+      const url = unwrapUploadUrl(res)
+      setFormData(prev => ({ ...prev, imageUrl: url }))
+      toast.success('Category image uploaded')
+    } catch (err) {
+      toast.error(err.apiMessage || err.message || 'Failed to upload image')
+    } finally {
+      setUploadingImage(false)
+      e.target.value = ''
+    }
+  }
+
+  const unwrapUploadUrl = (res) => {
+    const data = res?.data
+    if (Array.isArray(data) && data.length) return data[0]
+    if (typeof data === 'string') return data
+    return data?.url || data?.[0] || ''
   }
 
   const handleEdit = (category) => {
@@ -59,7 +116,8 @@ const CategoryManagement = () => {
     setFormData({
       name: category.name,
       description: category.description || '',
-      imageUrl: category.imageUrl || '',
+      imageUrl: category.imageUrl || category.image || '',
+      parentId: category.parentId ? String(category.parentId) : '',
       status: category.status,
       featured: category.featured || false,
       sortOrder: category.sortOrder || 0,
@@ -125,7 +183,7 @@ const CategoryManagement = () => {
         <button
           onClick={() => {
             setEditingCategory(null)
-            setFormData({ name: '', description: '', imageUrl: '', status: 'ACTIVE', featured: false, sortOrder: 0 })
+            setFormData(emptyForm)
             setShowModal(true)
           }}
           className="btn-primary flex items-center"
@@ -137,15 +195,26 @@ const CategoryManagement = () => {
 
       {/* Search */}
       <div className="card p-4 mb-6">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-secondary" />
-          <input
-            type="text"
-            placeholder="Search categories..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
-          />
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-text-secondary" />
+            <input
+              type="text"
+              placeholder="Search categories..."
+              value={searchTerm}
+              onChange={(e) => { setSearchTerm(e.target.value); setPage(1) }}
+              className="w-full pl-10 pr-4 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => { setStatusFilter(e.target.value); setPage(1) }}
+            className="px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+          >
+            <option value="">All Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
         </div>
       </div>
 
@@ -157,6 +226,7 @@ const CategoryManagement = () => {
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Image</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Name</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Parent</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Description</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Products</th>
                 <th className="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Status</th>
@@ -167,7 +237,7 @@ const CategoryManagement = () => {
             <tbody className="bg-surface divide-y divide-secondary-200 dark:divide-secondary-700">
               {categories.length === 0 ? (
                 <tr>
-                  <td colSpan="7" className="px-4 py-8 text-center text-text-secondary">
+                  <td colSpan="8" className="px-4 py-8 text-center text-text-secondary">
                     No categories found
                   </td>
                 </tr>
@@ -192,6 +262,9 @@ const CategoryManagement = () => {
                       {category.featured && (
                         <span className="text-xs text-accent-600 dark:text-accent-400">Featured</span>
                       )}
+                    </td>
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <div className="text-sm text-text-secondary">{category.parentName || '—'}</div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="text-sm text-text-secondary max-w-xs truncate">
@@ -246,6 +319,29 @@ const CategoryManagement = () => {
             </tbody>
           </table>
         </div>
+        {pagination.totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-3 border-t border-secondary-200 dark:border-secondary-700">
+            <p className="text-sm text-text-secondary">
+              Page {pagination.page} of {pagination.totalPages} ({pagination.total} categories)
+            </p>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setPage(p => Math.max(1, p - 1))}
+                disabled={page <= 1}
+                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 dark:border-secondary-600"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => setPage(p => Math.min(pagination.totalPages, p + 1))}
+                disabled={page >= pagination.totalPages}
+                className="p-2 rounded-lg border border-secondary-300 disabled:opacity-50 dark:border-secondary-600"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Add/Edit Modal */}
@@ -273,6 +369,27 @@ const CategoryManagement = () => {
 
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-1">
+                  Parent Category
+                </label>
+                <select
+                  name="parentId"
+                  value={formData.parentId}
+                  onChange={handleInputChange}
+                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                >
+                  <option value="">None (Root Category)</option>
+                  {parentOptions
+                    .filter(c => !editingCategory || c.id !== editingCategory.id)
+                    .map(c => (
+                      <option key={c.id} value={c.id}>
+                        {c.parentName ? `${c.parentName} / ${c.name}` : c.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-text-primary mb-1">
                   Description
                 </label>
                 <textarea
@@ -286,15 +403,28 @@ const CategoryManagement = () => {
 
               <div>
                 <label className="block text-sm font-medium text-text-primary mb-1">
-                  Image URL
+                  Category Image
                 </label>
-                <input
-                  type="url"
-                  name="imageUrl"
-                  value={formData.imageUrl}
-                  onChange={handleInputChange}
-                  className="w-full px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
-                />
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <label className={`btn-outline flex items-center justify-center ${uploadingImage ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}`}>
+                    <Upload className="h-4 w-4 mr-2" />
+                    {uploadingImage ? 'Uploading...' : 'Upload Image'}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      onChange={handleImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                  <input
+                    type="url"
+                    name="imageUrl"
+                    value={formData.imageUrl}
+                    onChange={handleInputChange}
+                    placeholder="Or paste image URL"
+                    className="flex-1 px-3 py-2 border border-secondary-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 dark:bg-secondary-800 dark:border-secondary-600 dark:text-text-primary"
+                  />
+                </div>
                 {formData.imageUrl && (
                   <div className="mt-2">
                     <img

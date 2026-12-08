@@ -6,6 +6,16 @@ export const categoryService = {
     return response.data
   },
 
+  getAdminCategories: async (params) => {
+    const response = await api.get('/admin/categories', { params })
+    return response.data
+  },
+
+  getCategoryOptions: async () => {
+    const response = await api.get('/admin/categories/options')
+    return response.data
+  },
+
   getCategoryById: async (id) => {
     const response = await api.get(`/categories/${id}`)
     return response.data

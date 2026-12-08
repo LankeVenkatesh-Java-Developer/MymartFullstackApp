@@ -35,11 +35,14 @@ const ProductListingPage = () => {
   const flag = ['featured', 'trending', 'bestseller', 'latest', 'offers'].find(f => searchParams.get(f) === 'true')
 
   useEffect(() => {
-    categoryService.getCategories({ limit: 100 })
+    categoryService.getCategoryTree()
       .then(res => {
-        const page = unwrap(res)
-        const list = page?.content || page?.categories || []
-        setCategories(list.map(mapCategory))
+        const tree = unwrap(res)?.categories || []
+        const flatten = (nodes, depth = 0) => nodes.flatMap(node => [
+          { ...mapCategory(node), depth },
+          ...flatten(node.children || [], depth + 1),
+        ])
+        setCategories(flatten(tree))
       })
       .catch(() => setCategories([]))
   }, [])
@@ -159,7 +162,9 @@ const ProductListingPage = () => {
                       onChange={() => { setCategory(cat.id); setPage(1); }}
                       className="mr-2"
                     />
-                    <span className="text-sm text-text-secondary">{cat.name}</span>
+                    <span className="text-sm text-text-secondary" style={{ paddingLeft: `${(cat.depth || 0) * 12}px` }}>
+                      {cat.depth > 0 ? '— ' : ''}{cat.name}
+                    </span>
                   </label>
                 ))}
               </div>

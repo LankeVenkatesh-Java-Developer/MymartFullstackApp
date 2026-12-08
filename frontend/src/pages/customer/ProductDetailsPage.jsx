@@ -42,7 +42,8 @@ const ProductDetailsPage = () => {
       const res = await productService.getProductById(id)
       const p = mapProduct(unwrap(res))
       setProduct(p)
-      setSelectedImage(0)
+      const primaryIndex = p?.images?.indexOf(p?.primaryImage) ?? -1
+      setSelectedImage(primaryIndex >= 0 ? primaryIndex : 0)
 
       // Related products from same category
       if (p?.categoryId) {
@@ -387,6 +388,24 @@ const ProductDetailsPage = () => {
 
           {activeTab === 'specifications' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {product.taxPercent > 0 && (
+                <div className="flex justify-between py-2 border-b border-secondary-100 dark:border-secondary-700">
+                  <span className="text-text-secondary">Tax / GST</span>
+                  <span className="font-medium text-text-primary">{product.taxPercent}%</span>
+                </div>
+              )}
+              {product.weight > 0 && (
+                <div className="flex justify-between py-2 border-b border-secondary-100 dark:border-secondary-700">
+                  <span className="text-text-secondary">Weight</span>
+                  <span className="font-medium text-text-primary">{product.weight}</span>
+                </div>
+              )}
+              {product.dimensions && (
+                <div className="flex justify-between py-2 border-b border-secondary-100 dark:border-secondary-700">
+                  <span className="text-text-secondary">Dimensions</span>
+                  <span className="font-medium text-text-primary">{product.dimensions}</span>
+                </div>
+              )}
               {Object.entries(product.specifications || {}).map(([key, value]) => (
                 <div key={key} className="flex justify-between py-2 border-b border-secondary-100 dark:border-secondary-700">
                   <span className="text-text-secondary">{key}</span>
@@ -486,9 +505,9 @@ const ProductDetailsPage = () => {
                 className="card overflow-hidden hover:shadow-lg transition-shadow"
               >
                 <div className="aspect-square bg-secondary-100 dark:bg-secondary-800">
-                  {relatedProduct.images?.[0] ? (
+                  {relatedProduct.primaryImage || relatedProduct.images?.[0] ? (
                     <img
-                      src={relatedProduct.images[0]}
+                      src={relatedProduct.primaryImage || relatedProduct.images[0]}
                       alt={relatedProduct.name}
                       className="w-full h-full object-cover"
                     />

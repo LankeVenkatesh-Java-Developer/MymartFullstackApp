@@ -6,7 +6,7 @@ import { mapCategory, mapPage, unwrap } from '../../utils/apiMappers'
 export const fetchCategories = createAsyncThunk(
   'categories/fetchCategories',
   async (params = {}) => {
-    const response = await categoryService.getCategories(params)
+    const response = await categoryService.getAdminCategories(params)
     return response
   }
 )

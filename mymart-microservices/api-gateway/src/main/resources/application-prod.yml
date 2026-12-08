@@ -1,0 +1,30 @@
+# Production profile — JWT secret MUST be supplied via JWT_SECRET env var.
+
+jwt:
+  secret: ${JWT_SECRET}
+
+app:
+  gateway:
+    public-paths: >-
+      /api/auth/register,/api/auth/login,/api/auth/forgot-password,/api/auth/reset-password,
+      /api/auth/verify-email,/api/auth/refresh-token,/api/products/**,/api/categories/**,
+      /api/payments/methods,/api/payments/gateway-config,/api/webhooks,/actuator
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE:http://service-registry:8761/eureka/}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,gateway
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: WARN
+    com.mymart: INFO

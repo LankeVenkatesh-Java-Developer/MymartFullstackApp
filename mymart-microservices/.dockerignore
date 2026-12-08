@@ -1,0 +1,9 @@
+**/target/
+**/.git/
+**/*.iml
+**/.idea/
+**/.vscode/
+**/*.log
+*.md
+!README.md
+config-server/config-repo/

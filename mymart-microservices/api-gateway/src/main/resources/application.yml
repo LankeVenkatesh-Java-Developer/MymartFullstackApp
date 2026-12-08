@@ -1,0 +1,108 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+            allowed-methods: GET,POST,PUT,PATCH,DELETE,OPTIONS
+            allowed-headers: '*'
+            allow-credentials: true
+      routes:
+        # ---- Public / auth (user-service) ----
+        - id: user-auth
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**
+        - id: user-addresses
+          uri: lb://user-service
+          predicates:
+            - Path=/api/addresses/**
+        - id: user-profile
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+
+        # ---- Catalog ----
+        - id: category-service
+          uri: lb://category-service
+          predicates:
+            - Path=/api/categories/**, /api/admin/categories/**
+        - id: review-service
+          uri: lb://review-service
+          predicates:
+            - Path=/api/products/*/reviews/**, /api/reviews/**
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/api/products/**, /api/admin/products/**, /api/uploads/**
+
+        # ---- Cart / wishlist ----
+        - id: cart-service
+          uri: lb://cart-service
+          predicates:
+            - Path=/api/cart/**, /api/wishlist/**
+
+        # ---- Orders ----
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/orders/**, /api/admin/orders/**
+
+        # ---- Payments & webhooks ----
+        - id: payment-service
+          uri: lb://payment-service
+          predicates:
+            - Path=/api/payments/**, /api/webhooks/**, /api/admin/payments/**, /api/admin/payment-gateway/**
+
+        # ---- Inventory ----
+        - id: inventory-service
+          uri: lb://inventory-service
+          predicates:
+            - Path=/api/inventory/**
+
+        # ---- Notifications & email settings ----
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/notifications/**, /api/admin/email/**
+
+        # ---- Admin (dashboard, users, reports, remaining admin endpoints) ----
+        - id: admin-service
+          uri: lb://admin-service
+          predicates:
+            - Path=/api/admin/**, /api/reports/**
+
+        # ---- Static uploads (served by product-service) ----
+        - id: uploads
+          uri: lb://product-service
+          predicates:
+            - Path=/uploads/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production-use-a-long-random-secret-at-least-64-chars}
+
+app:
+  gateway:
+    public-paths: >-
+      /api/auth/register,/api/auth/login,/api/auth/forgot-password,/api/auth/reset-password,
+      /api/auth/verify-email,/api/auth/refresh-token,/api/products/**,/api/categories/**,
+      /api/payments/methods,/api/payments/gateway-config,/api/webhooks,/actuator
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway

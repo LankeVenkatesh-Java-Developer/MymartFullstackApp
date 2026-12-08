@@ -6,7 +6,7 @@ import { mapProduct, mapPage, unwrap } from '../../utils/apiMappers'
 export const fetchProducts = createAsyncThunk(
   'products/fetchProducts',
   async (params = {}) => {
-    const response = await productService.getProducts(params)
+    const response = await productService.getAdminProducts(params)
     return response
   }
 )
@@ -14,7 +14,7 @@ export const fetchProducts = createAsyncThunk(
 export const fetchProductById = createAsyncThunk(
   'products/fetchProductById',
   async (id) => {
-    const response = await productService.getProductById(id)
+    const response = await productService.getAdminProductById(id)
     return response
   }
 )

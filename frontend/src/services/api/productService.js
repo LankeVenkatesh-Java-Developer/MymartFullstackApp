@@ -6,8 +6,18 @@ export const productService = {
     return response.data
   },
 
+  getAdminProducts: async (params) => {
+    const response = await api.get('/admin/products', { params })
+    return response.data
+  },
+
   getProductById: async (id) => {
     const response = await api.get(`/products/${id}`)
+    return response.data
+  },
+
+  getAdminProductById: async (id) => {
+    const response = await api.get(`/admin/products/${id}`)
     return response.data
   },
 
@@ -58,6 +68,36 @@ export const productService = {
 
   getSpecialOffers: async () => {
     const response = await api.get('/products/offers')
+    return response.data
+  },
+
+  uploadProductImage: async (id, file, primary = false) => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await api.post(`/products/${id}/images`, formData, {
+      params: { primary },
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return response.data
+  },
+
+  removeProductImage: async (id, url) => {
+    const response = await api.delete(`/products/${id}/images`, { params: { url } })
+    return response.data
+  },
+
+  setPrimaryProductImage: async (id, url) => {
+    const response = await api.put(`/products/${id}/images/primary`, { url })
+    return response.data
+  },
+
+  uploadImage: async (file, directory = 'misc') => {
+    const formData = new FormData()
+    formData.append('file', file)
+    const response = await api.post('/uploads/images', formData, {
+      params: { directory },
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
     return response.data
   },
 }
