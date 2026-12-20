@@ -11,6 +11,12 @@ app:
       /api/payments/methods,/api/payments/gateway-config,/api/webhooks,/actuator
 
 eureka:
+  instance:
+    hostname: ${RENDER_EXTERNAL_HOSTNAME:localhost}
+    prefer-ip-address: false
+    secure-port-enabled: true
+    secure-port: 443
+    non-secure-port-enabled: false
   client:
     service-url:
       defaultZone: ${EUREKA_DEFAULT_ZONE:http://service-registry:8761/eureka/}

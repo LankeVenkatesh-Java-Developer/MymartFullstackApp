@@ -21,6 +21,12 @@ app:
     allowed-origins: ${CORS_ALLOWED_ORIGINS}
 
 eureka:
+  instance:
+    hostname: ${RENDER_EXTERNAL_HOSTNAME:localhost}
+    prefer-ip-address: false
+    secure-port-enabled: true
+    secure-port: 443
+    non-secure-port-enabled: false
   client:
     service-url:
       defaultZone: ${EUREKA_DEFAULT_ZONE:http://service-registry:8761/eureka/}

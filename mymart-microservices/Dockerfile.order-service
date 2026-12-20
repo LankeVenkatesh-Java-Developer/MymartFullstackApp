@@ -1,0 +1,27 @@
+﻿# syntax=docker/dockerfile:1
+# Auto-generated for Render deployment. Build context = mymart-microservices/
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /src
+COPY pom.xml .
+COPY common-library common-library
+COPY service-registry service-registry
+COPY config-server config-server
+COPY api-gateway api-gateway
+COPY user-service user-service
+COPY category-service category-service
+COPY product-service product-service
+COPY cart-service cart-service
+COPY order-service order-service
+COPY payment-service payment-service
+COPY inventory-service inventory-service
+COPY notification-service notification-service
+COPY review-service review-service
+COPY admin-service admin-service
+RUN mvn -q -B -pl order-service -am -DskipTests package
+
+FROM eclipse-temurin:21-jre
+WORKDIR /app
+COPY --from=build /src/order-service/target/order-service-1.0.0.jar app.jar
+EXPOSE 8085
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0"
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
