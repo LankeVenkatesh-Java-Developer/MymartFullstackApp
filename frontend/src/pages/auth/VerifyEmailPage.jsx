@@ -7,11 +7,10 @@ const VerifyEmailPage = () => {
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token')
   const [status, setStatus] = useState(token ? 'loading' : 'error')
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(token ? '' : 'No verification token provided.')
 
   useEffect(() => {
     if (!token) {
-      setMessage('No verification token provided.')
       return
     }
     api.get('/auth/verify-email', { params: { token } })

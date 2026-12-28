@@ -15,7 +15,6 @@
     "@tanstack/react-table": "^9.3.1",
     "axios": "^1.22.0",
     "dayjs": "^1.11.23",
-    "exceljs": "^4.4.0",
     "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -24,7 +23,7 @@
     "react-router-dom": "^7.18.7",
     "react-toastify": "^11.2.0",
     "recharts": "^3.11.3",
-    "xlsx": "^0.18.5",
+    "swiper": "^14.5.0",
     "yup": "^1.7.1"
   },
   "devDependencies": {

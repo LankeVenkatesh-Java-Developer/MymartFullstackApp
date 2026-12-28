@@ -83,7 +83,7 @@ const ProductDetailsPage = () => {
   }, [id, isAuthenticated])
 
   useEffect(() => {
-    loadProduct()
+    void Promise.resolve().then(loadProduct)
   }, [loadProduct])
 
   const handleQuantityChange = (newQuantity) => {

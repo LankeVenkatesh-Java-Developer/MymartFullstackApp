@@ -57,7 +57,7 @@ const PaymentManagementPage = () => {
   }, [filters, pagination.limit])
 
   useEffect(() => {
-    loadData(1)
+    void Promise.resolve().then(() => loadData(1))
   }, [loadData])
 
   const handleFilterChange = (e) => {

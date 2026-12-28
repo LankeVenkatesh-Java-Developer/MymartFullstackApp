@@ -23,12 +23,12 @@ const NotificationDropdown = () => {
   }
 
   useEffect(() => {
-    loadNotifications()
+    void Promise.resolve().then(loadNotifications)
   }, [])
 
   useEffect(() => {
     if (isOpen) {
-      loadNotifications()
+      void Promise.resolve().then(loadNotifications)
     }
   }, [isOpen])
 

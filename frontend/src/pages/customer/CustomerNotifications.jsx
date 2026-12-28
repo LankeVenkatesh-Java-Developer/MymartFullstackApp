@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { notificationService } from '../../services/api/notificationService'
 import { mapNotification, unwrap } from '../../utils/apiMappers'
 import { formatRelativeTime } from '../../utils/formatters'
-import { Bell, Check, Package, Truck, XCircle, Tag, Loader2 } from 'lucide-react'
+import { Bell, Check, Package, Truck, XCircle, Tag, Loader2, Settings } from 'lucide-react'
 import { toast } from 'react-toastify'
 
 const CustomerNotifications = () => {
@@ -11,6 +11,8 @@ const CustomerNotifications = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [filter, setFilter] = useState('all')
+  const [preferences, setPreferences] = useState(null)
+  const [savingPrefs, setSavingPrefs] = useState(false)
 
   const loadNotifications = useCallback(async () => {
     setLoading(true)
@@ -29,8 +31,29 @@ const CustomerNotifications = () => {
   }, [])
 
   useEffect(() => {
-    loadNotifications()
+    void Promise.resolve().then(loadNotifications)
   }, [loadNotifications])
+
+  useEffect(() => {
+    notificationService.getNotificationPreferences()
+      .then(res => setPreferences(unwrap(res)))
+      .catch(() => setPreferences(null))
+  }, [])
+
+  const handlePrefChange = async (key, value) => {
+    if (!preferences) return
+    const updated = { ...preferences, [key]: value }
+    setPreferences(updated)
+    setSavingPrefs(true)
+    try {
+      await notificationService.updateNotificationPreferences(updated)
+    } catch (err) {
+      toast.error(err.apiMessage || 'Failed to update preferences')
+      setPreferences(preferences)
+    } finally {
+      setSavingPrefs(false)
+    }
+  }
 
   const getNotificationIcon = (type) => {
     switch (type) {
@@ -188,6 +211,38 @@ const CustomerNotifications = () => {
           ))
         )}
       </div>
+
+      {/* Notification Preferences */}
+      {preferences && (
+        <div className="card p-6 mt-8">
+          <h2 className="text-xl font-bold text-text-primary mb-1 flex items-center">
+            <Settings className="h-5 w-5 mr-2" />
+            Notification Preferences
+          </h2>
+          <p className="text-sm text-text-secondary mb-4">Choose how you want to be notified</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { key: 'email', label: 'Email notifications' },
+              { key: 'sms', label: 'SMS notifications' },
+              { key: 'whatsapp', label: 'WhatsApp notifications' },
+              { key: 'push', label: 'Push notifications' },
+              { key: 'orderUpdates', label: 'Order updates' },
+              { key: 'promotionalEmails', label: 'Promotional emails & offers' },
+            ].map(({ key, label }) => (
+              <label key={key} className="flex items-center justify-between p-3 rounded-lg bg-secondary-50 dark:bg-secondary-800">
+                <span className="text-sm font-medium text-text-primary">{label}</span>
+                <input
+                  type="checkbox"
+                  checked={!!preferences[key]}
+                  onChange={(e) => handlePrefChange(key, e.target.checked)}
+                  disabled={savingPrefs}
+                  className="h-4 w-4 text-primary-600 rounded"
+                />
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

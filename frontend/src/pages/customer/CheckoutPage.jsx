@@ -148,7 +148,7 @@ const CheckoutPage = () => {
               signature: 'sandbox_success_signature',
               paymentMethod,
             })
-          } catch (payErr) {
+          } catch {
             toast.warning('Order placed but payment could not be completed. You can retry payment from your orders.')
           }
         }

@@ -12,7 +12,7 @@ const CategoryCard = ({ category }) => {
       to={`/products?category=${category.id}`}
       className="group block"
     >
-      <div className="card overflow-hidden hover:shadow-lg transition-all duration-300 hover:-translate-y-1">
+      <div className="card card-hover-lift overflow-hidden">
         <div className="aspect-square overflow-hidden bg-secondary-100 dark:bg-secondary-800 relative">
           <img
             src={imageSrc}

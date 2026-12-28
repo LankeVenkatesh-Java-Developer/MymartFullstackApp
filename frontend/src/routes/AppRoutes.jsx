@@ -16,6 +16,7 @@ import OrderDetailsPage from '../pages/customer/OrderDetailsPage'
 import ProfilePage from '../pages/customer/ProfilePage'
 import AddressPage from '../pages/customer/AddressPage'
 import CustomerNotifications from '../pages/customer/CustomerNotifications'
+import WishlistPage from '../pages/customer/WishlistPage'
 
 // Admin Pages
 import AdminDashboard from '../pages/admin/AdminDashboard'
@@ -30,6 +31,10 @@ import AdminSettings from '../pages/admin/AdminSettings'
 import EmailSettingsPage from '../pages/admin/EmailSettingsPage'
 import PaymentGatewaySettingsPage from '../pages/admin/PaymentGatewaySettingsPage'
 import PaymentManagementPage from '../pages/admin/PaymentManagementPage'
+import InventoryManagement from '../pages/admin/InventoryManagement'
+import CouponManagement from '../pages/admin/CouponManagement'
+import BannerManagement from '../pages/admin/BannerManagement'
+import AnnouncementManagement from '../pages/admin/AnnouncementManagement'
 
 // Auth Pages
 import LoginPage from '../pages/auth/LoginPage'
@@ -88,6 +93,11 @@ const AppRoutes = () => {
             <AddressPage />
           </ProtectedRoute>
         } />
+        <Route path="wishlist" element={
+          <ProtectedRoute>
+            <WishlistPage />
+          </ProtectedRoute>
+        } />
         <Route path="notifications" element={
           <ProtectedRoute>
             <CustomerNotifications />
@@ -116,6 +126,10 @@ const AppRoutes = () => {
         <Route path="email" element={<EmailSettingsPage />} />
         <Route path="payment-gateway" element={<PaymentGatewaySettingsPage />} />
         <Route path="payments" element={<PaymentManagementPage />} />
+        <Route path="inventory" element={<InventoryManagement />} />
+        <Route path="coupons" element={<CouponManagement />} />
+        <Route path="banners" element={<BannerManagement />} />
+        <Route path="announcements" element={<AnnouncementManagement />} />
       </Route>
 
       {/* Error Routes */}

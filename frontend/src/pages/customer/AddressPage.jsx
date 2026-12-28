@@ -41,7 +41,7 @@ const AddressPage = () => {
   }, [])
 
   useEffect(() => {
-    loadAddresses()
+    void Promise.resolve().then(loadAddresses)
   }, [loadAddresses])
 
   const handleInputChange = (e) => {

@@ -29,7 +29,7 @@ const AdminNotifications = () => {
   }, [])
 
   useEffect(() => {
-    loadNotifications()
+    void Promise.resolve().then(loadNotifications)
   }, [loadNotifications])
 
   const getNotificationIcon = (type) => {

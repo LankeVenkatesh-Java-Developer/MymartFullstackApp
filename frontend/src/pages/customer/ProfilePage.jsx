@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { updateUser } from '../../store/slices/authSlice'
 import { authService } from '../../services/api/authService'

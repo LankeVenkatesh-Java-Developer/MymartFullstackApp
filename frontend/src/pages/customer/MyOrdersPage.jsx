@@ -4,7 +4,6 @@ import { Package, Search, Loader2, ChevronLeft, ChevronRight } from 'lucide-reac
 import { orderService } from '../../services/api/orderService'
 import { mapOrder, mapPage } from '../../utils/apiMappers'
 import { formatCurrency, formatDate } from '../../utils/formatters'
-import { toast } from 'react-toastify'
 
 const orderStatuses = ['CREATED', 'CONFIRMED', 'PROCESSING', 'SHIPPED', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED', 'RETURNED']
 
@@ -51,7 +50,7 @@ const MyOrdersPage = () => {
   }, [statusFilter, page])
 
   useEffect(() => {
-    loadOrders()
+    void Promise.resolve().then(loadOrders)
   }, [loadOrders])
 
   const filteredOrders = orders.filter(order =>

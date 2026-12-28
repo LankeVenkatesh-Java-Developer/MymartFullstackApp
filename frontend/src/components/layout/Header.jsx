@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
-import { ShoppingCart, User, Menu, X } from 'lucide-react'
+import { ShoppingCart, User, Menu, X, Heart } from 'lucide-react'
 import { logout } from '../../store/slices/authSlice'
 import { fetchCart } from '../../store/slices/cartSlice'
 import SearchBar from '../common/SearchBar'
@@ -11,6 +11,7 @@ import ThemeToggle from '../common/ThemeToggle'
 const Header = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const { isAuthenticated, user } = useSelector(state => state.auth)
   const { cart } = useSelector(state => state.cart)
   const dispatch = useDispatch()
@@ -24,13 +25,20 @@ const Header = () => {
     }
   }, [isAuthenticated, dispatch])
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   const handleLogout = () => {
     dispatch(logout())
     navigate('/')
   }
 
   return (
-    <header className="bg-surface shadow-sm sticky top-0 z-50 border-b border-secondary-200 dark:border-secondary-700">
+    <header className={`glass-header sticky top-0 z-50 border-b transition-shadow duration-300 ${scrolled ? 'border-secondary-200 dark:border-secondary-700 shadow-md' : 'border-transparent'}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
@@ -51,6 +59,13 @@ const Header = () => {
             {/* Notifications */}
             {isAuthenticated && (
               <NotificationDropdown />
+            )}
+
+            {/* Wishlist */}
+            {isAuthenticated && (
+              <Link to="/wishlist" className="relative p-2 text-text-secondary hover:text-red-500 transition-colors">
+                <Heart className="h-6 w-6" />
+              </Link>
             )}
 
             {/* Cart */}
@@ -98,6 +113,13 @@ const Header = () => {
                       onClick={() => setIsUserMenuOpen(false)}
                     >
                       My Addresses
+                    </Link>
+                    <Link
+                      to="/wishlist"
+                      className="block px-4 py-2 text-sm text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800"
+                      onClick={() => setIsUserMenuOpen(false)}
+                    >
+                      My Wishlist
                     </Link>
                     {user?.role === 'ADMIN' && (
                       <Link
@@ -197,6 +219,13 @@ const Header = () => {
                     onClick={() => setIsMobileMenuOpen(false)}
                   >
                     My Addresses
+                  </Link>
+                  <Link
+                    to="/wishlist"
+                    className="px-4 py-2 text-text-primary hover:bg-secondary-50 dark:hover:bg-secondary-800 rounded-lg"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    My Wishlist
                   </Link>
                   {user?.role === 'ADMIN' && (
                     <Link

@@ -51,7 +51,7 @@ const ProductCard = ({ product }) => {
 
   return (
     <Link to={`/products/${product.id}`} className="group">
-      <div className="card overflow-hidden hover:shadow-lg transition-shadow duration-300">
+      <div className="card card-hover-lift overflow-hidden">
         {/* Image */}
         <div className="relative aspect-square overflow-hidden bg-secondary-100 dark:bg-secondary-800">
           <img
@@ -68,7 +68,7 @@ const ProductCard = ({ product }) => {
           )}
 
           {/* Quick Actions */}
-          <div className="absolute top-2 right-2 flex flex-col space-y-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <div className="absolute top-2 right-2 flex flex-col space-y-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-2 group-hover:translate-x-0">
             <button
               onClick={handleAddToCart}
               className="p-2 bg-surface rounded-full shadow-md hover:bg-primary-600 hover:text-white transition-colors dark:bg-surface dark:hover:bg-primary-500"
@@ -136,11 +136,18 @@ const ProductCard = ({ product }) => {
             )}
           </div>
 
+          {/* Low stock urgency */}
+          {product.stockQuantity > 0 && product.stockQuantity <= 5 && (
+            <span className="inline-block mt-1 text-xs font-semibold text-warning dark:text-warning bg-warning/10 dark:bg-warning/20 px-2 py-0.5 rounded-full">
+              Only {product.stockQuantity} left
+            </span>
+          )}
+
           {/* Stock Status */}
           <div className="text-sm">
             {product.stockQuantity > 0 ? (
               <span className="text-accent-600 dark:text-accent-400 font-medium">
-                In Stock ({product.stockQuantity})
+                In Stock
               </span>
             ) : (
               <span className="text-error font-medium">Out of Stock</span>

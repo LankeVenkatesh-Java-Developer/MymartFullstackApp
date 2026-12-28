@@ -6,7 +6,7 @@ import { Plus, Edit, Trash2, Search, Eye, EyeOff, Loader2, Upload, ChevronLeft, 
 import ConfirmDialog from '../../components/common/ConfirmDialog'
 import { productService } from '../../services/api/productService'
 import { categoryService } from '../../services/api/categoryService'
-import { mapCategory, unwrap } from '../../utils/apiMappers'
+import { unwrap } from '../../utils/apiMappers'
 import { toast } from 'react-toastify'
 
 const CategoryManagement = () => {

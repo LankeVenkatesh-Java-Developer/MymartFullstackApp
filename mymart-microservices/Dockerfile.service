@@ -2,7 +2,7 @@
 # Shared multi-stage Dockerfile for all MyMart services.
 # Build context MUST be the repository root.
 #
-#   docker build -f Dockerfile.service --build-arg SERVICE=user-service --build-arg PORT=8081 -t mymart/user-service .
+#   docker build -f Dockerfile.service --build-arg SERVICE=identity-service --build-arg PORT=8081 -t mymart/identity-service .
 
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
@@ -13,16 +13,10 @@ COPY common-library common-library
 COPY service-registry service-registry
 COPY config-server config-server
 COPY api-gateway api-gateway
-COPY user-service user-service
-COPY category-service category-service
-COPY product-service product-service
-COPY cart-service cart-service
-COPY order-service order-service
-COPY payment-service payment-service
-COPY inventory-service inventory-service
-COPY notification-service notification-service
-COPY review-service review-service
-COPY admin-service admin-service
+COPY identity-service identity-service
+COPY catalog-service catalog-service
+COPY commerce-service commerce-service
+COPY platform-service platform-service
 
 ARG SERVICE
 RUN mvn -q -B -pl ${SERVICE} -am -DskipTests package

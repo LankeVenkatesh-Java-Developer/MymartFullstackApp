@@ -17,72 +17,33 @@ spring:
             allow-credentials: true
       routes:
         # ---- Public / auth (user-service) ----
-        - id: user-auth
-          uri: lb://user-service
+        - id: identity-service
+          uri: lb://identity-service
           predicates:
-            - Path=/api/auth/**
-        - id: user-addresses
-          uri: lb://user-service
-          predicates:
-            - Path=/api/addresses/**
-        - id: user-profile
-          uri: lb://user-service
-          predicates:
-            - Path=/api/users/**
+            - Path=/api/auth/**, /api/addresses/**, /api/users/**, /api/sellers/**, /api/admin/sellers/**
 
-        # ---- Catalog ----
-        - id: category-service
-          uri: lb://category-service
+        # ---- Catalog (categories, products, inventory, reviews) ----
+        - id: catalog-service
+          uri: lb://catalog-service
           predicates:
-            - Path=/api/categories/**, /api/admin/categories/**
-        - id: review-service
-          uri: lb://review-service
-          predicates:
-            - Path=/api/products/*/reviews/**, /api/reviews/**
-        - id: product-service
-          uri: lb://product-service
-          predicates:
-            - Path=/api/products/**, /api/admin/products/**, /api/uploads/**
+            - Path=/api/categories/**, /api/admin/categories/**, /api/products/**, /api/admin/products/**, /api/uploads/**, /api/inventory/**, /api/admin/inventory/**, /api/reviews/**
 
-        # ---- Cart / wishlist ----
-        - id: cart-service
-          uri: lb://cart-service
+        # ---- Commerce (cart, wishlist, orders, payments, webhooks) ----
+        - id: commerce-service
+          uri: lb://commerce-service
           predicates:
-            - Path=/api/cart/**, /api/wishlist/**
+            - Path=/api/cart/**, /api/wishlist/**, /api/admin/coupons/**, /api/orders/**, /api/admin/orders/**, /api/payments/**, /api/webhooks/**, /api/admin/payments/**, /api/admin/payment-gateway/**
 
-        # ---- Orders ----
-        - id: order-service
-          uri: lb://order-service
+        # ---- Platform (notifications, email settings, admin dashboard/reports) ----
+        # NOTE: must stay after all specific /api/admin/** routes above
+        - id: platform-service
+          uri: lb://platform-service
           predicates:
-            - Path=/api/orders/**, /api/admin/orders/**
+            - Path=/api/notifications/**, /api/banners/**, /api/announcements/**, /api/admin/**, /api/reports/**
 
-        # ---- Payments & webhooks ----
-        - id: payment-service
-          uri: lb://payment-service
-          predicates:
-            - Path=/api/payments/**, /api/webhooks/**, /api/admin/payments/**, /api/admin/payment-gateway/**
-
-        # ---- Inventory ----
-        - id: inventory-service
-          uri: lb://inventory-service
-          predicates:
-            - Path=/api/inventory/**
-
-        # ---- Notifications & email settings ----
-        - id: notification-service
-          uri: lb://notification-service
-          predicates:
-            - Path=/api/notifications/**, /api/admin/email/**
-
-        # ---- Admin (dashboard, users, reports, remaining admin endpoints) ----
-        - id: admin-service
-          uri: lb://admin-service
-          predicates:
-            - Path=/api/admin/**, /api/reports/**
-
-        # ---- Static uploads (served by product-service) ----
+        # ---- Static uploads (served by catalog-service) ----
         - id: uploads
-          uri: lb://product-service
+          uri: lb://catalog-service
           predicates:
             - Path=/uploads/**
 
@@ -92,14 +53,14 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
 
 jwt:
-  secret: ${JWT_SECRET:change-me-in-production-use-a-long-random-secret-at-least-64-chars}
+  secret: ${JWT_SECRET}
 
 app:
   gateway:
     public-paths: >-
       /api/auth/register,/api/auth/login,/api/auth/forgot-password,/api/auth/reset-password,
-      /api/auth/verify-email,/api/auth/refresh-token,/api/products/**,/api/categories/**,
-      /api/payments/methods,/api/payments/gateway-config,/api/webhooks,/actuator
+      /api/auth/verify-email,/api/auth/refresh-token,/api/sellers/register,/api/products/**,/api/categories/**,
+      /api/payments/methods,/api/payments/gateway-config,/api/webhooks,/api/banners,/api/announcements,/uploads/**,/actuator
 
 management:
   endpoints:

@@ -1,13 +1,7 @@
--- MyMart microservices - per-service logical databases
--- Each service owns exactly one schema. Run once on a fresh MySQL instance.
+-- MyMart consolidated services - one logical database per deployable app
+-- Run once on a fresh MySQL instance.
 
-CREATE DATABASE IF NOT EXISTS mymart_user_db;
-CREATE DATABASE IF NOT EXISTS mymart_admin_db;
-CREATE DATABASE IF NOT EXISTS mymart_category_db;
-CREATE DATABASE IF NOT EXISTS mymart_product_db;
-CREATE DATABASE IF NOT EXISTS mymart_cart_db;
-CREATE DATABASE IF NOT EXISTS mymart_order_db;
-CREATE DATABASE IF NOT EXISTS mymart_payment_db;
-CREATE DATABASE IF NOT EXISTS mymart_inventory_db;
-CREATE DATABASE IF NOT EXISTS mymart_notification_db;
-CREATE DATABASE IF NOT EXISTS mymart_review_db;
+CREATE DATABASE IF NOT EXISTS mymart_identity_db;
+CREATE DATABASE IF NOT EXISTS mymart_catalog_db;
+CREATE DATABASE IF NOT EXISTS mymart_commerce_db;
+CREATE DATABASE IF NOT EXISTS mymart_platform_db;

@@ -23,17 +23,10 @@
         <module>service-registry</module>
         <module>config-server</module>
         <module>api-gateway</module>
-        <module>user-service</module>
-        <module>category-service</module>
-        <module>product-service</module>
-        <module>cart-service</module>
-        <module>order-service</module>
-        <module>payment-service</module>
-        <module>inventory-service</module>
-        <module>notification-service</module>
-        <module>review-service</module>
-        <module>admin-service</module>
-        <!-- Business services are added as they are migrated -->
+        <module>identity-service</module>
+        <module>catalog-service</module>
+        <module>commerce-service</module>
+        <module>platform-service</module>
     </modules>
 
     <properties>
@@ -41,6 +34,8 @@
         <spring-cloud.version>2025.0.1</spring-cloud.version>
         <aws.sdk.version>2.29.52</aws.sdk.version>
         <maven.compiler.release>21</maven.compiler.release>
+        <!-- Lombok 1.18.48 required for JDK 25 annotation processing -->
+        <lombok.version>1.18.48</lombok.version>
     </properties>
 
     <dependencyManagement>
@@ -68,6 +63,21 @@
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
                     <artifactId>spring-boot-maven-plugin</artifactId>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <configuration>
+                        <!-- JDK 23+ no longer runs annotation processors discovered on the
+                             classpath; Lombok must be on the processor path explicitly -->
+                        <annotationProcessorPaths>
+                            <path>
+                                <groupId>org.projectlombok</groupId>
+                                <artifactId>lombok</artifactId>
+                                <version>${lombok.version}</version>
+                            </path>
+                        </annotationProcessorPaths>
+                    </configuration>
                 </plugin>
             </plugins>
         </pluginManagement>

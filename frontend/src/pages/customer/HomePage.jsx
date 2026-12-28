@@ -2,10 +2,16 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../../components/common/ProductCard'
 import CategoryCard from '../../components/common/CategoryCard'
-import { ArrowRight, Truck, Shield, CreditCard, Headphones, Loader2 } from 'lucide-react'
+import { ArrowRight, Truck, Shield, CreditCard, Headphones } from 'lucide-react'
 import { productService } from '../../services/api/productService'
 import { categoryService } from '../../services/api/categoryService'
+import { bannerService } from '../../services/api/bannerService'
+import { announcementService } from '../../services/api/announcementService'
 import { mapProduct, mapCategory, unwrap } from '../../utils/apiMappers'
+import BannerCarousel from '../../components/home/BannerCarousel'
+import AnnouncementTicker from '../../components/home/AnnouncementTicker'
+import Reveal from '../../components/common/Reveal'
+import { HomePageSkeleton } from '../../components/common/Skeleton'
 
 const HomePage = () => {
   const [categories, setCategories] = useState([])
@@ -14,6 +20,8 @@ const HomePage = () => {
   const [bestSellers, setBestSellers] = useState([])
   const [latestArrivals, setLatestArrivals] = useState([])
   const [specialOffers, setSpecialOffers] = useState([])
+  const [banners, setBanners] = useState([])
+  const [announcements, setAnnouncements] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -22,13 +30,15 @@ const HomePage = () => {
       setLoading(true)
       setError(null)
       try {
-        const [catRes, featRes, trendRes, bestRes, latestRes, offersRes] = await Promise.all([
+        const [catRes, featRes, trendRes, bestRes, latestRes, offersRes, bannerRes, annRes] = await Promise.all([
           categoryService.getCategories({ status: 'ACTIVE', limit: 100 }),
           productService.getFeaturedProducts(),
           productService.getTrendingProducts(),
           productService.getBestSellers(),
           productService.getLatestArrivals(),
           productService.getSpecialOffers(),
+          bannerService.getBanners().catch(() => null),
+          announcementService.getAnnouncements().catch(() => null),
         ])
         const catPage = unwrap(catRes)
         const catList = catPage?.content || catPage?.categories || []
@@ -38,6 +48,8 @@ const HomePage = () => {
         setBestSellers((unwrap(bestRes)?.products || []).map(mapProduct))
         setLatestArrivals((unwrap(latestRes)?.products || []).map(mapProduct))
         setSpecialOffers((unwrap(offersRes)?.products || []).map(mapProduct))
+        setBanners(unwrap(bannerRes) || [])
+        setAnnouncements(unwrap(annRes) || [])
       } catch (err) {
         setError(err.apiMessage || err.message || 'Failed to load homepage data')
       } finally {
@@ -48,6 +60,7 @@ const HomePage = () => {
   }, [])
 
   const renderProductSection = (title, products, viewAllLink) => (
+    <Reveal>
     <section className="py-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-8">
@@ -67,14 +80,11 @@ const HomePage = () => {
         )}
       </div>
     </section>
+    </Reveal>
   )
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-24">
-        <Loader2 className="h-10 w-10 animate-spin text-primary-600 dark:text-primary-400" />
-      </div>
-    )
+    return <HomePageSkeleton />
   }
 
   if (error) {
@@ -88,9 +98,17 @@ const HomePage = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Banner */}
-      <section className="bg-gradient-to-r from-primary-600 to-primary-800 text-white py-16 dark:from-primary-800 dark:to-primary-900">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Announcement ticker */}
+      <AnnouncementTicker announcements={announcements} />
+
+      {/* Promotional banner carousel (falls back to static hero when empty) */}
+      {banners.length > 0 ? (
+        <BannerCarousel banners={banners} />
+      ) : (
+      <section className="relative overflow-hidden bg-gradient-to-r from-primary-600 to-primary-800 text-white py-16 dark:from-primary-800 dark:to-primary-900">
+        <div className="hero-blob bg-primary-300 w-96 h-96 -top-20 -right-20" />
+        <div className="hero-blob bg-accent-300 w-72 h-72 bottom-0 left-1/4" style={{ animationDelay: '-6s' }} />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div>
               <h1 className="text-4xl md:text-5xl font-bold mb-4">
@@ -118,8 +136,10 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+      )}
 
       {/* Customer Benefits */}
+      <Reveal>
       <section className="py-12 bg-surface">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -154,8 +174,10 @@ const HomePage = () => {
           </div>
         </div>
       </section>
+      </Reveal>
 
       {/* Featured Categories */}
+      <Reveal>
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
@@ -175,8 +197,10 @@ const HomePage = () => {
           )}
         </div>
       </section>
+      </Reveal>
 
       {/* Featured Products */}
+      <Reveal>
       <section className="py-12 bg-secondary-50 dark:bg-secondary-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-8">
@@ -196,12 +220,14 @@ const HomePage = () => {
           )}
         </div>
       </section>
+      </Reveal>
 
       {/* Trending Products */}
       {trendingProducts.length > 0 && renderProductSection('Trending Now', trendingProducts, '/products?trending=true')}
 
       {/* Best Sellers */}
       {bestSellers.length > 0 && (
+        <Reveal>
         <section className="py-12 bg-secondary-50 dark:bg-secondary-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-8">
@@ -217,6 +243,7 @@ const HomePage = () => {
             </div>
           </div>
         </section>
+        </Reveal>
       )}
 
       {/* Latest Arrivals */}
@@ -224,6 +251,7 @@ const HomePage = () => {
 
       {/* Special Offers */}
       {specialOffers.length > 0 && (
+        <Reveal>
         <section className="py-12 bg-gradient-to-r from-accent-600 to-accent-700 text-white dark:from-accent-700 dark:to-accent-800">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-8">
@@ -239,6 +267,7 @@ const HomePage = () => {
             </div>
           </div>
         </section>
+        </Reveal>
       )}
     </div>
   )

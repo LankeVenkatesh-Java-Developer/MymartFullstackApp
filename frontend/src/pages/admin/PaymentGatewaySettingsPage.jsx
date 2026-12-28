@@ -36,10 +36,6 @@ const PaymentGatewaySettingsPage = () => {
   const [showWebhookSecret, setShowWebhookSecret] = useState(false)
   const [testResult, setTestResult] = useState(null)
 
-  useEffect(() => {
-    loadSettings()
-  }, [])
-
   const loadSettings = async () => {
     setLoading(true)
     try {
@@ -75,6 +71,10 @@ const PaymentGatewaySettingsPage = () => {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    void Promise.resolve().then(loadSettings)
+  }, [])
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target

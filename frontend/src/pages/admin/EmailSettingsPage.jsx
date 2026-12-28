@@ -30,10 +30,6 @@ const EmailSettingsPage = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [connectionStatus, setConnectionStatus] = useState(null) // { success, message }
 
-  useEffect(() => {
-    loadSettings()
-  }, [])
-
   const loadSettings = async () => {
     setLoading(true)
     try {
@@ -63,6 +59,10 @@ const EmailSettingsPage = () => {
       setLoading(false)
     }
   }
+
+  useEffect(() => {
+    void Promise.resolve().then(loadSettings)
+  }, [])
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target

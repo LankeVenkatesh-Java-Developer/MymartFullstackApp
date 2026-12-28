@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import ProductCard from '../../components/common/ProductCard'
-import { ChevronLeft, ChevronRight, Filter, Grid, List, Loader2 } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Filter, Grid, List } from 'lucide-react'
+import { ProductGridSkeleton } from '../../components/common/Skeleton'
 import { productService } from '../../services/api/productService'
 import { categoryService } from '../../services/api/categoryService'
 import { mapProduct, mapCategory, mapPage, unwrap } from '../../utils/apiMappers'
@@ -81,7 +82,7 @@ const ProductListingPage = () => {
   }, [flag, search, category, priceRange, inStockOnly, sort, page])
 
   useEffect(() => {
-    fetchProducts()
+    void Promise.resolve().then(fetchProducts)
   }, [fetchProducts])
 
   const displayedProducts = rating ? products.filter(p => Number(p.rating) >= rating) : products
@@ -281,9 +282,7 @@ const ProductListingPage = () => {
 
           {/* Products Grid */}
           {loading ? (
-            <div className="flex items-center justify-center py-16">
-              <Loader2 className="h-8 w-8 animate-spin text-primary-600 dark:text-primary-400" />
-            </div>
+            <ProductGridSkeleton count={8} />
           ) : error ? (
             <div className="text-center py-12">
               <p className="text-error text-lg mb-4">{error}</p>

@@ -45,6 +45,7 @@ const ChatWindow = ({ isOpen, isMinimized, onClose, onMinimize }) => {
     const userMessage = {
       role: 'user',
       text,
+      // eslint-disable-next-line react-hooks/purity -- event handler, not render
       timestamp: Date.now(),
     }
     setMessages((prev) => [...prev, userMessage])

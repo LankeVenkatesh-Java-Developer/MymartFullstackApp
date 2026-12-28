@@ -57,7 +57,7 @@ const OrderDetailsPage = () => {
 
   const canCancelOrder = () => {
     if (!order) return false
-    return ['CREATED', 'CONFIRMED'].includes(order.status)
+    return ['CREATED', 'PAYMENT_PENDING', 'CONFIRMED'].includes(order.status)
   }
 
   const handleCancelOrder = async () => {

@@ -65,7 +65,7 @@ const ProductForm = () => {
 
   useEffect(() => {
     if (isEditing && selectedProduct) {
-      setFormData({
+      void Promise.resolve().then(() => setFormData({
         name: selectedProduct.name || '',
         description: selectedProduct.description || '',
         shortDescription: selectedProduct.shortDescription || '',
@@ -87,7 +87,7 @@ const ProductForm = () => {
         trending: selectedProduct.trending || false,
         bestSeller: selectedProduct.bestSeller || false,
         latest: selectedProduct.latest || false,
-      })
+      }))
     }
   }, [isEditing, selectedProduct])
 

@@ -12,6 +12,10 @@ import {
   Mail,
   CreditCard,
   Wallet,
+  Boxes,
+  Ticket,
+  Image,
+  Megaphone,
   LogOut,
   Menu,
   X
@@ -38,6 +42,10 @@ const AdminSidebar = () => {
     { path: '/admin/email', icon: Mail, label: 'Email Settings' },
     { path: '/admin/payment-gateway', icon: Wallet, label: 'Payment Gateway' },
     { path: '/admin/payments', icon: CreditCard, label: 'Payments' },
+    { path: '/admin/inventory', icon: Boxes, label: 'Inventory' },
+    { path: '/admin/coupons', icon: Ticket, label: 'Coupons' },
+    { path: '/admin/banners', icon: Image, label: 'Banners' },
+    { path: '/admin/announcements', icon: Megaphone, label: 'Announcements' },
   ]
 
   const handleLogout = () => {
