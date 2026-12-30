@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, X } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -11,18 +11,17 @@ const SearchBar = () => {
   const dispatch = useDispatch()
   const { filters } = useSelector(state => state.products)
 
-  // Sync search term with filters using useEffect with setTimeout
+  // Sync search term with filters (e.g. when cleared elsewhere)
   useEffect(() => {
-    if (filters.search !== searchTerm) {
-      setTimeout(() => {
-        setSearchTerm(filters.search || '')
-      }, 0)
-    }
-  }, [filters.search, searchTerm])
+    setSearchTerm(filters.search || '')
+  }, [filters.search])
 
-  const debouncedSearch = debounce((value) => {
-    dispatch(setFilters({ search: value }))
-  }, 500)
+  // Stable debounced dispatcher — recreating it every render would let
+  // stale timeouts fire and cause duplicate dispatches.
+  const debouncedSearch = useMemo(
+    () => debounce((value) => dispatch(setFilters({ search: value })), 500),
+    [dispatch]
+  )
 
   const handleSearch = (e) => {
     e.preventDefault()

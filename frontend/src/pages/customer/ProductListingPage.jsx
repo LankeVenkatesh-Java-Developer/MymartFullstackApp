@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import ProductCard from '../../components/common/ProductCard'
 import { ChevronLeft, ChevronRight, Filter, Grid, List } from 'lucide-react'
 import { ProductGridSkeleton } from '../../components/common/Skeleton'
@@ -17,6 +17,7 @@ const SORT_MAP = {
 
 const ProductListingPage = () => {
   const [searchParams] = useSearchParams()
+  const navigate = useNavigate()
   const [products, setProducts] = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
@@ -34,6 +35,15 @@ const ProductListingPage = () => {
   const [pagination, setPagination] = useState({ page: 1, limit: 12, total: 0, totalPages: 0 })
 
   const flag = ['featured', 'trending', 'bestseller', 'latest', 'offers'].find(f => searchParams.get(f) === 'true')
+
+  // Keep filters in sync with the URL (header search navigates with ?search=...)
+  useEffect(() => {
+    const urlSearch = searchParams.get('search') || ''
+    const urlCategory = searchParams.get('category') ? Number(searchParams.get('category')) : null
+    setSearch(prev => (prev === urlSearch ? prev : urlSearch))
+    setCategory(prev => (prev === urlCategory ? prev : urlCategory))
+    setPage(1)
+  }, [searchParams])
 
   useEffect(() => {
     categoryService.getCategoryTree()
@@ -89,8 +99,12 @@ const ProductListingPage = () => {
 
   const handleSearch = (e) => {
     e.preventDefault()
-    setPage(1)
-    fetchProducts()
+    // Single source of truth: the URL. The sync effect above updates state
+    // and fetchProducts runs once via its own effect — no double fetch.
+    const params = new URLSearchParams()
+    if (search.trim()) params.set('search', search.trim())
+    if (category) params.set('category', String(category))
+    navigate({ pathname: '/products', search: params.toString() ? `?${params}` : '' })
   }
 
   const handlePageChange = (newPage) => {
