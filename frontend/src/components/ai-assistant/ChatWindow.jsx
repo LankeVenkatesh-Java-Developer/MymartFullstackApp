@@ -35,6 +35,7 @@ const TypingIndicator = () => (
 const ChatWindow = ({ isOpen, isMinimized, onClose, onMinimize }) => {
   const [messages, setMessages] = useState([WELCOME_MESSAGE])
   const [isTyping, setIsTyping] = useState(false)
+  const [conversationId, setConversationId] = useState(null)
   const messagesEndRef = useRef(null)
 
   useEffect(() => {
@@ -52,10 +53,16 @@ const ChatWindow = ({ isOpen, isMinimized, onClose, onMinimize }) => {
     setIsTyping(true)
 
     try {
-      const reply = await getAssistantResponse(text)
+      const result = await getAssistantResponse(text, conversationId)
+      if (result.conversationId) setConversationId(result.conversationId)
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', text: reply, timestamp: Date.now() },
+        {
+          role: 'assistant',
+          text: result.text,
+          products: result.products,
+          timestamp: Date.now(),
+        },
       ])
     } catch {
       setMessages((prev) => [
@@ -94,7 +101,7 @@ const ChatWindow = ({ isOpen, isMinimized, onClose, onMinimize }) => {
             {!isMinimized && (
               <p className="text-[11px] text-primary-100 flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-accent-400 inline-block" />
-                Online · Demo mode
+                Online · AI powered
               </p>
             )}
           </div>

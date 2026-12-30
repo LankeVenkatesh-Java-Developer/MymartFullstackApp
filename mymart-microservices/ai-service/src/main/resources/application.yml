@@ -1,0 +1,82 @@
+server:
+  port: ${PORT:8088}
+
+spring:
+  threads:
+    virtual:
+      enabled: true
+  application:
+    name: ai-service
+  config:
+    import: optional:configserver:http://localhost:8888
+  ai:
+    openai:
+      base-url: ${GROQ_SPRING_AI_BASE_URL:https://api.groq.com/openai}
+      api-key: ${GROQ_API_KEY:}
+      chat:
+        options:
+          model: ${GROQ_MODEL:openai/gpt-oss-120b}
+          temperature: 0.4
+          max-tokens: 800
+    retry:
+      max-attempts: 2
+      on-client-errors: false
+  cloud:
+    openfeign:
+      circuitbreaker:
+        enabled: true
+      client:
+        config:
+          default:
+            connect-timeout: 5000
+            read-timeout: 20000
+
+resilience4j:
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: 20s
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  internal:
+    token: ${INTERNAL_SERVICE_TOKEN:}
+
+ai:
+  providers:
+    groq:
+      api-key: ${GROQ_API_KEY:}
+      base-url: https://api.groq.com/openai/v1
+      model: ${GROQ_MODEL:openai/gpt-oss-120b}
+    gemini:
+      api-key: ${GEMINI_API_KEY:}
+      base-url: https://generativelanguage.googleapis.com/v1beta
+      model: ${GEMINI_MODEL:gemini-2.0-flash}
+  chat:
+    rate-limit:
+      requests-per-minute: ${AI_CHAT_RATE_LIMIT:20}
+
+jwt:
+  secret: ${JWT_SECRET}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.mymart: DEBUG

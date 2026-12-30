@@ -26,4 +26,6 @@ public class ProductSummary {
     private List<String> images;
     private String primaryImage;
     private String status;
+    private java.math.BigDecimal rating;
+    private Integer reviewCount;
 }

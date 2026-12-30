@@ -218,6 +218,8 @@ public class InternalProductController {
                 .images(p.getImages())
                 .primaryImage(p.getPrimaryImage() != null ? p.getPrimaryImage() : (p.getImages() != null && !p.getImages().isEmpty() ? p.getImages().get(0) : null))
                 .status(p.getStatus())
+                .rating(p.getRating())
+                .reviewCount(p.getReviewCount())
                 .build();
     }
 }

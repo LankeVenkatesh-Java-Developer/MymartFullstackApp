@@ -27,6 +27,7 @@
         <module>catalog-service</module>
         <module>commerce-service</module>
         <module>platform-service</module>
+        <module>ai-service</module>
     </modules>
 
     <properties>

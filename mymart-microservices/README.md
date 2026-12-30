@@ -148,3 +148,56 @@ migrations bundled in each service (`db/migration/V*.sql`).
 - [x] notification-service (in-app notifications, SMTP email via Kafka) — port 8088
 - [x] review-service (reviews CRUD, rating aggregation via Feign) — port 8089
 - [x] admin-service (dashboard stats/charts, customer mgmt via Feign, no DB) — port 8090
+- [x] ai-service (Spring AI assistant: chat + tool calling, smart search, recommendations) — port 8088 (PORT env)
+
+## AI Assistant (ai-service)
+
+The floating **MyMart AI Assistant** widget in the frontend talks to
+`POST /api/ai/chat` (authenticated). The service uses **Spring AI** with an
+OpenAI-compatible provider (Groq free tier by default) and exposes controlled
+**tools** that call existing services — the AI never touches the database
+directly and never fabricates prices, stock or order status.
+
+### Capabilities
+
+- Natural-language product search with budget filters (`searchProducts`)
+- Product details and side-by-side comparison (`getProductDetails`, `compareProducts`)
+- Order status / order history for the logged-in customer (JWT forwarded to
+  commerce-service public APIs — ownership enforced downstream)
+- Shipping & return policy answers (`PolicyService`, grounded in storefront copy)
+- Seller profile help (SELLER role) and admin dashboard stats (ADMIN role)
+- Conversation memory per `conversationId` (in-memory, 20 messages)
+- Rate limiting: 20 chat requests/minute per user (`AI_CHAT_RATE_LIMIT`)
+
+### Request / response
+
+```json
+POST /api/ai/chat
+{ "conversationId": "optional", "message": "Find me a laptop under 60000" }
+```
+
+```json
+{ "success": true, "data": {
+    "conversationId": "...",
+    "message": "Here are the laptops matching your budget.",
+    "products": [ { "id": 1, "name": "...", "price": 59999, "...": "..." } ],
+    "aiPowered": true } }
+```
+
+`products` contains real catalog products surfaced by tools so the frontend can
+render product cards inside the chat.
+
+### Configuration
+
+| Env var | Purpose |
+| --- | --- |
+| `GROQ_API_KEY` | Groq API key (required for chat) |
+| `GROQ_MODEL` | Model, default `openai/gpt-oss-120b` |
+| `GROQ_SPRING_AI_BASE_URL` | Default `https://api.groq.com/openai` (no `/v1`) |
+| `GEMINI_API_KEY` | Optional fallback for smart search |
+| `AI_CHAT_RATE_LIMIT` | Requests/minute per user, default 20 |
+
+### Tests
+
+`mvn test -pl ai-service` covers the rate limiter, tool authorization rules
+(customer/seller/admin), product collection and chat fallback behaviour.
